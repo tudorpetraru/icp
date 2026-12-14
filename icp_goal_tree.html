@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ICP Goal Tree</title>
+  <link rel="stylesheet" href="goal-tree.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" media="print" onload="this.media='all'">
+  <script defer src="vendor/d3.v7.min.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="data/icp.js"></script>
+  <script defer src="goal-tree.js"></script>
+</head>
+<body>
+<noscript>Enable JavaScript to explore the plan.</noscript>
+<header>
+  <div class="titlerow">
+    <h1 id="h1"></h1>
+    <span class="rev" id="rev"></span>
+    <span class="stats" id="stats"></span>
+  </div>
+  <nav id="maps" aria-label="Goal trees"></nav>
+  <div class="controls">
+    <input type="search" id="q" placeholder="Search goals and actions" aria-label="Search goals and actions">
+    <div class="sep"></div>
+    <span id="kinds" style="display:flex;gap:6px;flex-wrap:wrap"></span>
+    <div class="sep"></div>
+    <button class="btn toggle nowbtn" id="nowOnly" aria-pressed="false"><span class="dot on"></span>Start-now only</button>
+    <button class="btn" id="expand">Expand all</button>
+    <button class="btn" id="collapse">Collapse</button>
+    <button class="btn" id="fit">Fit</button>
+  </div>
+</header>
+<main>
+  <div id="treewrap"><svg id="tree" role="tree" aria-label="Goal tree"></svg><div class="hint">Click to open · drag to pan · scroll to zoom</div></div>
+  <aside id="panel" aria-live="polite"></aside>
+</main>
+</body>
+</html>

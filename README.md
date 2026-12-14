@@ -1,114 +1,46 @@
-# The Integrated Civilizational Plan — Logic & Usage
+# Integrated Civilizational Plan
 
-## Published diagrams
+The plan explores five questions through paired views. A **dependency map** shows what a milestone relies on and what it could enable. Its **goal tree** breaks the same milestone into sub-goals, completion tests and actions.
 
-- [Integrated Civilizational Plan](./index.html)
-- [Multiplanetary Society Closure Map](./multiplanetary_society_diagram.html)
-- [AGI Transition Policy Map](./agi_transition_map.html)
-- [Superintelligence Pathways Map](./superintelligence_pathways_map.html)
-- [Longevity Escape Velocity / Human Immortality Blueprint](./longevity_immortality_blueprint.html)
+Open [the guide](./guide.html) or choose a starting point below. All ten pages work directly from the project folder in a browser with JavaScript enabled.
 
-## Why this exists
+| Question | Dependency map | Goal tree |
+| --- | --- | --- |
+| What could aligned superintelligence accelerate, and what would still take time? | [Civilizational plan](./index.html) | [Civilizational goals](./icp_goal_tree.html) |
+| What must a settlement sustain if supplies stop? | [Multiplanetary society](./multiplanetary_society_diagram.html) | [Settlement goals](./icp_goal_tree_multiplanetary.html) |
+| Which signals should prompt a policy change? | [AGI transition](./agi_transition_map.html) | [Policy goals](./icp_goal_tree_agi_transition.html) |
+| Who controls advanced AI under different scenarios? | [Superintelligence pathways](./superintelligence_pathways_map.html) | [Control and governance goals](./icp_goal_tree_superintelligence.html) |
+| What would it take to keep gaining healthy years? | [Longevity](./longevity_immortality_blueprint.html) | [Longevity goals](./icp_goal_tree_longevity.html) |
 
-The 1987 Rockwell *Integrated Space Plan* was a systems-engineering chart: one
-fold-out showing how each space capability enabled the next, from Shuttle to
-Station to Moon to Mars. It wasn't a wish list — it was a dependency graph
-with a schedule attached.
+## Why use a dependency map?
 
-This is the same instrument, aimed at a bigger question: **if aligned ASI
-exists, what's the shortest path to a civilization that has solved energy,
-matter, biology, coordination, and its own expansion into the solar system —
-and what stays hard regardless?**
+Rockwell’s 1987 *Integrated Space Plan* traced how one space capability could enable another. This project applies that idea to the wider question of what advanced intelligence could accelerate. It separates the search for a design from the time needed to build, test and govern it.
 
-The graph answers that by treating every challenge as a node and every
-"this enables that" relationship as a directed edge, then laying the whole
-thing out against a real timeline instead of a flat ranked list.
+A useful example is [fusion power](./index.html#FUS). A successful electricity pilot might help propulsion research, but a flight system still needs to manage heat, mass and reliability. Room-temperature superconductivity is one possible enabling technology. The map also allows work on fusion with cooled magnets. Compare the direct and full traces with speculative links on and off to see which conclusions depend on that assumption.
 
-## What a ranked list hides that a graph shows
+## Read a scenario
 
-A ranked list answers "what matters most." It can't answer "what do I light
-first so the most downstream cost collapses on its own" — because value and
-leverage aren't the same axis. Climate is enormously important and barely
-moves the graph, because it was never a knowledge problem; it's an atoms,
-capital, and coordination problem, and no upstream breakthrough removes that.
-Fusion torch propulsion ranks low on any flat importance list, yet it falls
-out of fusion almost for free once fusion is lit. The graph makes that kind
-of second-order leverage visible.
+Each topic has its own assumptions. The civilizational plan assumes aligned superintelligence in 2027. The pathways map compares several possible futures. **Dates are illustrative.** Columns group years to make crowded periods readable. Read the year on each node to compare dates. Some sub-goals extend beyond the initial milestone.
 
-## Reading the structure
+For example, the [lunar industry pilot](./index.html#LUNA) asks whether a useful material can be produced locally. A [continuous lunar base](./multiplanetary_society_diagram.html#MOONT2) must also keep residents safe through supply interruptions. Links under **Related maps** connect these questions without making one a prerequisite for the other.
 
-**Layers (color):** each node belongs to a layer — physical substrate,
-the ASI premise, multiplier hubs, coordination, bio/interface, human
-flourishing, planetary stewardship, existential security, expansion,
-frontier knowledge. Layer position roughly tracks *how close a problem is
-to pure cognition* (top) versus *how much it's gated by physical, biological,
-or social wall-clock time* (bottom).
+## Trace a dependency
 
-**Time axis (left → right):** each node has an earliest-maturity year, given
-its dependencies and any latency nothing can shortcut — biological
-validation, generational change, physical construction. This is the part
-that makes it a *plan* rather than a diagram: it shows the 2030s as the
-crowded decade where most hubs mature, and shows which problems (longevity,
-demographic transition) are still running on their own clock decades later
-no matter how much intelligence you throw at them.
+- Search by name or year, or press `/` to focus the map search. Select a node for its description and links. **Direct only** shows its immediate neighbors. **Full trace** follows visible dependencies upstream in amber and downstream in cyan.
+- Thick lines show strong dependencies. Thin lines show partial support or alternative routes. Dashed feedback links show influence that can run back to an earlier milestone. The trace excludes feedback and red **Risk links** from the dependency chain.
+- Use **Layers** to show or hide groups. Use **Speculative links** to see lower-confidence connections. These are visible by default in the longevity scenario. A node may appear isolated when these links are hidden. Pulsing rings mark ongoing work. The node details explain special dashed rings.
+- Drag the canvas to pan, scroll to zoom, or drag individual nodes. **Fit** frames the visible nodes. **Reset** restores the map. Press `Esc` or select empty space to clear the trace.
 
-**Edge style:** edges use metro-style lanes so the default map reads as a
-quiet system diagram. Arrowheads stay hidden until you click a node; trace
-mode then makes direction explicit.
+## Inspect the work
 
-**Edge weight:** thicker = strong enabling, thinner = partial, dashed = a
-feedback or "meaning" edge (softer, harder to defend, but real — e.g.
-longevity shifting political time horizons).
+Open **Goal tree** from a selected milestone. Select a goal to read its sub-goals, the **Done when** tests and the actions behind each test. Select it again to fold the branch. Use the panel link to return to the corresponding map node.
 
-**Speculative edges:** the default view hides lower-confidence edges to keep
-the graph readable. Toggle them on from the legend when you want the full
-model; when shown, they appear faint. This is an honesty signal, not
-decoration.
+Search the tree, use **Previous** and **Next** to step through matches, or filter by action type. **R** covers research, **E** engineering, **P** policy, **F** finance and **M** measurement. **Start-now only** keeps actions that can begin under the scenario’s 2026 assumptions. Some are preliminary research on uncertain ideas.
 
-**Pulsing rings:** a node that pulses is a *maintained state*, not a
-solved problem — governance, peace, climate, ecosystems, meaning. These
-don't get "finished." They decay without continuous input and need
-institutions, not just breakthroughs. Solid, non-pulsing nodes (fusion,
-superconductivity, nanotech, Mars) are solve-once: hard to reach, permanent
-once you're there.
+**Expand all** opens every matching branch. **Collapse** returns to the goal level. **Fit** shows an overview. On smaller screens, **Details** takes you to the panel below the diagram.
 
-**Dashed halo:** marks an *irreducible sink* — a node nothing upstream
-fully resolves. There are three: governance & coordination, mental
-health & meaning, and great-power peace. Every path through the graph
-eventually routes into one of them.
+## Maintain the project
 
-**Shadow mode:** toggles a second layer of red edges showing dual-use
-risk — the same hubs that solve problems (fusion, nanotech, robotics,
-compute) also cast a weaponization or destabilization shadow, almost all of
-it landing on the peace node. The utopian graph and the risk graph share
-the same nodes; only the edges differ.
+Each file in `data/` supplies both views of one topic. `catalog.js` lists the pages and cross-topic references. The shared renderers are `diagram.js` and `goal-tree.js`, with corresponding stylesheets. The project includes D3 locally in `vendor/`.
 
-## How to use it
-
-- **Click a node** to trace a focused dependency tree: amber upstream
-  (what it needs), cyan downstream (what it unlocks). Directional arrowheads
-  appear only in this trace mode. The side panel shows its maturity year,
-  whether it's solve-once or maintained, and a plain-language description.
-- **Click empty space** to clear the trace.
-- **Toggle layers** in the legend to isolate one part of the system —
-  useful for looking at just the planetary layer, or just expansion.
-- **Toggle speculative edges** to switch between the clearer high-confidence
-  map and the full model.
-- **Toggle shadow mode** to see the dual-use risk edges overlaid on the
-  same structure.
-- **Drag nodes** to declutter a crowded area; **scroll to zoom**, drag
-  canvas to pan.
-
-## The honest takeaway
-
-Two things fall out of using it this way that a static list can't show:
-
-1. The crowded middle of the timeline (roughly 2032–2040) is where almost
-   everything hinges on a small number of hubs — fusion, superconductivity,
-   robotics, nanotech. Get those right and the rest of the graph moves fast.
-   Get them wrong and everything downstream stalls.
-2. The three irreducible, pulsing sinks — governance, meaning, peace — are
-   not technical problems and never resolve into solved nodes. Every
-   credible path through this graph ends by routing into human institutions
-   and human purpose, which is the one part of the system aligned ASI
-   assists but cannot substitute for.
+Run `node tests/validate.cjs` to check page bindings, goal IDs, dates, graph connectivity, forward dependency cycles and action structure. Feedback links are checked separately from forward dependencies. For an interaction check, follow a map node into its tree, filter actions and return to the same node.

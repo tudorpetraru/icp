@@ -1,0 +1,174 @@
+'use strict';
+
+// Run with node tests/validate.cjs from any directory. No browser or packages needed.
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+const root = path.resolve(__dirname, '..');
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+const text = value => typeof value === 'string' && value.trim().length > 0;
+const list = value => Array.isArray(value) && value.length > 0;
+const pages = new Set();
+const scripts = new Set();
+const catalog = vm.runInNewContext(read('catalog.js') + '\n;MAPS', {}, {filename: 'catalog.js', timeout: 1000});
+
+function unique(set, id, context) {
+  assert(text(id) && id === id.trim(), `${context}: missing or malformed ID`);
+  assert(!set.has(id), `${context}: duplicate ${id}`);
+  set.add(id);
+}
+
+// Check the local classic scripts referenced by each page, without running any UI.
+function checkPage(page, dataFile) {
+  unique(pages, page, 'HTML page');
+  const html = read(page);
+  const data = [];
+  for (const [, attrs, inline] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {
+    const src = attrs.match(/\bsrc\s*=\s*["']([^"']+)["']/i)?.[1];
+    if (!src) {
+      if (!/\btype\s*=\s*["'](?!text\/javascript|application\/javascript)/i.test(attrs))
+        new vm.Script(inline, { filename: page });
+      continue;
+    }
+    if (/^(?:[a-z]+:|\/\/)/i.test(src)) continue;
+    const file = path.normalize(path.join(path.dirname(page), src.split(/[?#]/)[0]));
+    if (file.startsWith('data' + path.sep)) data.push(file);
+    if (!scripts.has(file)) {
+      new vm.Script(read(file), { filename: file });
+      scripts.add(file);
+    }
+  }
+  assert(data.length === 1 && data[0] === dataFile, `${page} should load ${dataFile} exactly once, found [${data}]`);
+}
+
+function checkGraph(nodes, links, shadows) {
+  const next = new Map(), neighbors = new Map();
+  for (const id of nodes.keys()) {
+    next.set(id, []);
+    neighbors.set(id, []);
+  }
+  for (const [kind, edges] of [['LINKS', links], ['SHADOW', shadows]]) {
+    const pairs = new Set();
+    for (const {source, target, type, conf, label} of edges) {
+      const key = `${source} → ${target}`;
+      unique(pairs, key, kind);
+      assert(nodes.has(source) && nodes.has(target) && source !== target, `${kind}: invalid edge ${key}`);
+      if (kind === 'SHADOW') {
+        assert(text(label), `Missing risk label on ${key}`);
+        continue;
+      }
+      assert(['s', 'w', 'f'].includes(type) && ['high', 'low'].includes(conf), `Invalid type or confidence on ${key}`);
+      if (type === 'f') continue; // Feedback may point to earlier years or close a loop.
+      assert(nodes.get(source).year <= nodes.get(target).year, `Backward dependency ${key}`);
+      next.get(source).push(target);
+      neighbors.get(source).push(target);
+      neighbors.get(target).push(source);
+    }
+  }
+  const active = new Set(), done = new Set();
+  function visit(id) {
+    if (done.has(id)) return;
+    assert(!active.has(id), `Dependency cycle: ${[...active, id].join(' → ')}`);
+    active.add(id);
+    next.get(id).forEach(visit);
+    active.delete(id);
+    done.add(id);
+  }
+  for (const id of nodes.keys()) visit(id);
+
+  // Several starting points are allowed. All must join the same dependency graph.
+  const connected = new Set([nodes.keys().next().value]);
+  for (const id of connected) for (const other of neighbors.get(id)) connected.add(other);
+  const missing = [...nodes.keys()].filter(id => !connected.has(id));
+  assert(!missing.length, `Disconnected goals: ${missing.join(', ')}`);
+}
+
+function validate(file, entry) {
+  const extract = '\n;({MAP,LAYERS,NODES,LINKS,SHADOW,PILLARS,TREE,RISK})';
+  const {MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK} =
+    vm.runInNewContext(read(file) + extract, {}, {filename: file, timeout: 1000});
+  for (const key of ['key', 'diagram', 'file'])
+    assert(text(entry[key]) && MAP[key] === entry[key], `MAP.${key} does not match catalog.js`);
+  for (const key of ['title', 'heading', 'root', 'summary', 'yearLabel', 'nowLabel'])
+    assert(text(MAP[key]), `Missing MAP.${key}`);
+  const ticks = MAP.ticks;
+  assert(list(ticks) && ticks.length >= 2 && ticks.every((y, i) =>
+    Number.isInteger(y) && (!i || ticks[i-1] < y)), 'Expected strictly increasing year ticks');
+  assert(list(NODES) && list(PILLARS) && list(LINKS) && Array.isArray(SHADOW) && Array.isArray(RISK),
+    'Missing or invalid data arrays');
+  const advertised = MAP.rev?.match(/\b(\d+) goals\b/i);
+  if (advertised) assert(Number(advertised[1]) === NODES.length, 'Incorrect goal count in MAP.rev');
+  const ids = new Set(['ROOT']), nodes = new Map(), assigned = new Set(), risks = new Set();
+  for (const [id, layer] of Object.entries(LAYERS))
+    assert(text(id) && text(layer.name) && text(layer.color), `Invalid layer ${id}`);
+  for (const n of NODES) {
+    unique(ids, n.id, 'Node');
+    assert(Object.hasOwn(LAYERS, n.layer), `${n.id}: missing layer ${n.layer}`);
+    assert(text(n.name) && text(n.desc) && Number.isFinite(n.r) && n.r > 0 &&
+      ['maintain', 'solve'].includes(n.frag), `${n.id}: invalid node metadata`);
+    assert(Number.isInteger(n.year) && ticks[0] <= n.year && n.year <= ticks.at(-1),
+      `${n.id}: year ${n.year} outside timeline`);
+    nodes.set(n.id, n);
+  }
+  for (const layer of Object.keys(LAYERS))
+    assert(NODES.some(n => n.layer === layer), `Unused layer ${layer}`);
+  checkGraph(nodes, LINKS, SHADOW);
+  for (const id of RISK) {
+    unique(risks, id, 'Risk');
+    assert(nodes.has(id), `Unknown risk goal ${id}`);
+  }
+  for (const p of PILLARS) {
+    unique(ids, p.id, 'Pillar');
+    assert(text(p.name) && text(p.sub) && list(p.nodes), `${p.id}: invalid or empty pillar`);
+    for (const id of p.nodes) {
+      unique(assigned, id, 'Pillar membership');
+      assert(nodes.has(id), `${p.id}: unknown goal ${id}`);
+    }
+  }
+  for (const id of Object.keys(TREE)) assert(nodes.has(id), `Unexpected goal in tree: ${id}`);
+  let subgoals = 0, actions = 0, now = 0;
+  for (const id of nodes.keys()) {
+    assert(assigned.has(id), `${id}: missing pillar`);
+    assert(list(TREE[id]), `${id}: missing sub-goals`);
+    TREE[id].forEach((sub, i) => {
+      const key = `${id}.${i + 1}`;
+      unique(ids, key, 'Sub-goal');
+      assert(list(sub) && sub.length === 3 && text(sub[0]) && text(sub[1]) && list(sub[2]),
+        `${key}: expected a title, completion test and actions`);
+      subgoals++;
+      sub[2].forEach((action, j) => {
+        unique(ids, `${key}.${j + 1}`, 'Action');
+        assert(text(action) && /^!?[REPFM]\|\s*\S/.test(action), `${key}: invalid action ${action}`);
+        actions++;
+        if (action.startsWith('!')) now++;
+      });
+    });
+  }
+  return {goals: nodes.size, links: LINKS.length, feedback: LINKS.filter(l => l.type === 'f').length,
+    shadows: SHADOW.length, subgoals, actions, now};
+}
+
+const files = fs.readdirSync(path.join(root, 'data')).filter(f => f.endsWith('.js')).sort();
+assert(list(catalog) && files.length, 'No maps found');
+const expected = new Set();
+for (const entry of catalog) unique(expected, entry.key, 'Map catalog');
+assert.deepEqual(files, [...expected].map(key => key + '.js').sort(), 'Map catalog and datasets disagree');
+const results = {};
+for (const entry of catalog) {
+  const name = entry.key + '.js';
+  const file = path.join('data', name);
+  try {
+    results[name] = validate(file, entry);
+    checkPage(entry.diagram, file);
+    checkPage(entry.file, file);
+  } catch (error) {
+    console.error(`${name}: ${error.message}`);
+    process.exitCode = 1;
+  }
+}
+if (Object.keys(results).length === catalog.length) {
+  const rows = Object.values(results);
+  results.Total = Object.fromEntries(Object.keys(rows[0]).map(k => [k, rows.reduce((sum, row) => sum + row[k], 0)]));
+}
+if (Object.keys(results).length) console.table(results);
