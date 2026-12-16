@@ -428,7 +428,7 @@
   const measure = document.createElement('canvas').getContext('2d');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let simulation, nodes = [], edges = [], marks, paths, transform = d3.zoomIdentity, mode = 0;
-  let glyphScale = 1, dragging = false, lit = null, animation = 0;
+  let glyphScale = 1, dragging = false, hovered = null, lit = null, animation = 0;
 
   const zoom = d3.zoom().scaleExtent([.04, 9]).on('zoom', e => {
     const previous = transform.k;
@@ -728,34 +728,63 @@
     openItem(selection === index.get(n.id) ? n.goal : n.id);
   }
 
+  function freezeLayout() {
+    if (!simulation) return;
+    simulation.alphaTarget(0).stop();
+    for (const node of nodes) {
+      node.vx = 0;
+      node.vy = 0;
+      if (goal) { node.ax = node.x; node.ay = node.y; }
+    }
+    draw();
+    scheduleLabels();
+  }
+
   function bind() {
+    let dragMoved = false;
     marks.call(d3.drag().clickDistance(4)
       .subject((e, n) => ({ x: n.x * transform.k, y: n.y * transform.k }))
       .on('start', (e, n) => {
-        dragging = true; hideTip();
-        if (!e.active && !reduced.matches) simulation.alphaTarget(.22).restart();
+        dragging = true; dragMoved = false; hideTip();
         n.fx = n.x; n.fy = n.y;
       })
       .on('drag', (e, n) => {
+        if (!dragMoved) {
+          dragMoved = true;
+          if (!reduced.matches) simulation.alphaTarget(.22).restart();
+        }
         n.fx = e.x / transform.k; n.fy = e.y / transform.k;
         if (reduced.matches) { n.x = n.fx; n.y = n.fy; draw(); }
       })
       .on('end', (e, n) => {
         n.fx = n.fy = null;
+        if (hovered === n) hovered = null;
         if (!e.active) {
           dragging = false;
-          if (reduced.matches) { simulation.alpha(.35).tick(55); draw(); }
-          else simulation.alphaTarget(0);
+          if (reduced.matches && dragMoved) simulation.alpha(.35).tick(55);
+          freezeLayout();
         }
       }))
       .on('click', (e, n) => { e.stopPropagation(); activate(n); })
       .on('pointerenter', (e, n) => {
         if (e.pointerType === 'mouse' && !dragging) {
+          if (hovered && hovered !== n) { hovered.fx = hovered.fy = null; }
+          hovered = n;
+          n.fx = n.x; n.fy = n.y;
+          if (!reduced.matches) simulation.alphaTarget(.22).restart();
           illuminate(n.id);
           if (!goal) showTip(n);
         }
       })
-      .on('pointerleave', () => { hideTip(); illuminate(null); })
+      .on('pointerleave', (e, n) => {
+        hideTip();
+        illuminate(null);
+        if (!dragging) {
+          if (hovered) { hovered.fx = hovered.fy = null; hovered = null; }
+          n.fx = n.fy = null;
+          freezeLayout();
+        }
+      })
       .on('focus', (e, n) => {
         if (!e.currentTarget.matches(':focus-visible')) return;
         const x = transform.applyX(n.x), y = transform.applyY(n.y);
@@ -782,6 +811,7 @@
 
   function build() {
     simulation?.stop();
+    hovered = null;
     hideTip();
     labels.selectAll('*').remove();
     mode = +$('depth').value;
