@@ -274,6 +274,11 @@ main.workspace {
   scrollbar-width:thin;
 }
 
+.sidebar > *,
+#filterBody > * {
+  flex-shrink:0;
+}
+
 .sidebar-left {
   border-right:1px solid var(--rule);
   padding:14px;

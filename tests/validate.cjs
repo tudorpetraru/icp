@@ -180,7 +180,8 @@ if (Object.keys(results).length) console.table(results);
 // Exercise the combined view with its real script order and all scenario IDs.
 const context = vm.createContext({});
 const workPage = read('work-breakdown.html');
-for (const [, file] of workPage.matchAll(/<script defer src="([^"]+)"/g)) {
+for (const [, raw] of workPage.matchAll(/<script defer src="([^"]+)"/g)) {
+  const file = raw.split(/[?#]/)[0];
   const script = new vm.Script(read(file), {filename:file});
   if (file !== 'work-breakdown.js') script.runInContext(context);
 }

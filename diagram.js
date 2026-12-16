@@ -281,10 +281,10 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
   function fit(initial = false) {
     const shown = nodes.filter(visible);
     if (!shown.length || !viewW || !viewH) return;
-    const x0 = initial ? 0 : Math.min(...shown.map(n => n.x - 68));
-    const x1 = initial ? worldW : Math.max(...shown.map(n => n.x + 68));
-    const y0 = initial ? 0 : Math.min(0, ...shown.map(n => n.y - 40));
-    const y1 = initial ? worldH : Math.max(...shown.map(n => n.y + n.radius + n.lines * 14 + 16));
+    const x0 = initial ? -24 : Math.min(...shown.map(n => n.x - 68));
+    const x1 = initial ? worldW + 24 : Math.max(...shown.map(n => n.x + 68));
+    const y0 = initial ? -8 : Math.min(0, ...shown.map(n => n.y - 40));
+    const y1 = initial ? worldH + 16 : Math.max(...shown.map(n => n.y + n.radius + n.lines * 14 + 16));
     let k = Math.min(viewW / Math.max(1, x1 - x0), viewH / Math.max(1, y1 - y0), 1.25);
     if (initial && small.matches) k = Math.max(.93, k);
     frame(Math.max(0, (viewW - (x1 - x0) * k) / 2) - x0 * k, Math.max(0, (viewH - (y1 - y0) * k) / 2) - y0 * k, k);
