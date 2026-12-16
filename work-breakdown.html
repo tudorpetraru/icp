@@ -4,11 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Work breakdown · Integrated Civilizational Plan</title>
+  <link rel="stylesheet" href="shell.css">
   <link rel="stylesheet" href="work-breakdown.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" media="print" onload="this.media='all'">
   <script defer src="vendor/d3.v7.min.js"></script>
   <script defer src="catalog.js"></script>
+  <script defer src="shell.js"></script>
   <script defer src="data/icp.js"></script>
   <script defer src="data/space.js"></script>
   <script defer src="data/agi.js"></script>
@@ -20,56 +22,38 @@
 <body>
 <noscript>Enable JavaScript to explore the work breakdown.</noscript>
 <header>
-  <nav aria-label="Scenarios">
-    <a class="brand" href="index.html" aria-label="ICP overview"><span class="mark">◆</span> ICP</a>
-    <div id="tabs"></div>
-    <select id="scope" aria-label="Scenario"></select>
-    <a href="guide.html#work" class="guide">Guide ↗</a>
-  </nav>
-  <div class="heading">
-    <div><h1>Work breakdown</h1><p id="totals"></p></div>
-    <div class="controls">
-      <button id="back" hidden>← Overview</button>
-      <label id="depthLabel">Show
+  <nav id="sitepages" class="topbar" aria-label="Site navigation"></nav>
+  <div class="subbar">
+    <div class="title-group"><h1>Work breakdown</h1><p id="totals" class="subtitle"></p></div>
+    <div id="tools" class="toolbar">
+      <button id="back" class="primary" hidden>← Overview</button>
+      <label id="depthLabel" class="inline-select">Show
         <select id="depth" aria-label="Show work through">
           <option value="0">Milestones</option>
           <option value="1">+ Work packages</option>
           <option value="2">+ All actions</option>
         </select>
       </label>
-      <details id="settings">
-        <summary>Links ▾</summary>
-        <div>
-          <label><input id="speculative" type="checkbox" checked> Speculative links</label>
-          <label><input id="related" type="checkbox" checked> Related scenarios</label>
-          <label><input id="feedback" type="checkbox"> Feedback</label>
-        </div>
-      </details>
-      <a id="mapLink" hidden>Dependency map ↗</a>
-      <a id="treeLink" hidden>Goal tree ↗</a>
+      <button id="less" class="zoom" aria-label="Zoom out">−</button>
+      <button id="more" class="zoom" aria-label="Zoom in">+</button>
+      <button id="fit" title="Fit visible nodes">Fit</button>
+      <button id="reset" title="Reset layout and filters">Reset</button>
     </div>
   </div>
 </header>
-<main>
-  <div id="plot">
+<main class="workspace">
+  <aside id="filters" class="sidebar sidebar-left" aria-label="Filters"></aside>
+  <div id="plot" class="stage">
     <svg id="network" role="group" aria-label="Elastic milestone graph"></svg>
     <div id="tip" hidden></div>
-    <div id="viewport">
-      <button id="less" aria-label="Zoom out">−</button>
-      <button id="more" aria-label="Zoom in">+</button>
-      <button id="fit" title="Fit all visible nodes">Fit</button>
-      <button id="reset" title="Restore the initial positions">Reset</button>
-    </div>
-    <button id="inspect">Details ↓</button>
+    <div id="empty" class="empty-state" role="status" hidden></div>
   </div>
-  <aside id="panel" aria-label="Milestone browser">
-    <div id="finder">
-      <input type="search" id="search" autocomplete="off" placeholder="Find milestones, packages or actions" aria-label="Find milestones, packages or actions">
-      <div id="listTools"><span id="matches" role="status"></span><label><input type="checkbox" id="now"> Start-now only</label></div>
-    </div>
-    <div id="items"></div>
-  </aside>
+  <aside id="inspector" class="sidebar sidebar-right" aria-label="Milestone browser and details" aria-live="polite"></aside>
 </main>
-<footer><div id="legend"></div><span id="help">Drag to rearrange · Scroll to zoom · Select to explore</span></footer>
+<footer>
+  <div id="legend"></div>
+  <span class="desktop-hint">Drag to rearrange · Scroll to zoom · Select to explore</span>
+  <span id="scale"></span>
+</footer>
 </body>
 </html>

@@ -30,21 +30,19 @@ For example, the [lunar industry pilot](./index.html#LUNA) asks whether a useful
 
 ## Trace a dependency
 
-- Search by name or year, or press `/` to focus the map search. Select a node for its description and links. **Direct only** shows its immediate neighbors. **Full trace** follows visible dependencies upstream in amber and downstream in cyan.
+- Search in the left **Filters** sidebar or press `/` to filter milestones, years, and actions. Select a node for its description, links, and work packages in the right **Details** sidebar. **Direct only** shows its immediate neighbors. **Full trace** follows visible dependencies upstream in amber and downstream in cyan.
 - Thick lines show strong dependencies. Thin lines show partial support or alternative routes. Dashed feedback links show influence that can run back to an earlier milestone. The trace excludes feedback and red **Risk links** from the dependency chain.
-- Use **Layers** to show or hide groups. Use **Speculative links** to see lower-confidence connections. These are visible by default in the longevity scenario. A node may appear isolated when these links are hidden. Pulsing rings mark ongoing work. The node details explain special dashed rings.
-- Drag the canvas to pan, scroll to zoom, or drag individual nodes. **Fit** frames the visible nodes. **Reset** restores the map. Press `Esc` or select empty space to clear the trace.
+- Use **Layers**, **Work** (`Start-now only` and `R`/`E`/`P`/`F`/`M`), and **Speculative links** in the left sidebar across all views. Speculative links are visible by default in the longevity scenario. A node may appear isolated when these links are hidden. Pulsing rings mark ongoing work. The node details explain special dashed rings.
+- Drag the canvas to pan, scroll to zoom, or drag individual nodes. **Fit** frames the visible nodes. **Reset** restores the map and filters. Press `Esc` or select empty space to clear the trace.
 
 ## Inspect the work
 
-Open **Goal tree** from a selected milestone. Select a goal to read its sub-goals, the **Done when** tests and the actions behind each test. Select it again to fold the branch. Use the panel link to return to the corresponding map node.
+Use the top view switcher to open **Goal tree** or **Work breakdown** while keeping your current scenario and selected milestone. Select a goal to read its sub-goals, the **Done when** tests and the actions behind each test in the right sidebar. Select it again to fold the branch.
 
-Search the tree, use **Previous** and **Next** to step through matches, or filter by action type. **R** covers research, **E** engineering, **P** policy, **F** finance and **M** measurement. **Start-now only** keeps actions that can begin under the scenario’s 2026 assumptions. Some are preliminary research on uncertain ideas.
-
-**Expand all** opens every matching branch. **Collapse** returns to the goal level. **Fit** shows an overview. On smaller screens, **Details** takes you to the panel below the diagram.
+Filter by search, layers, action type (**R** research, **E** engineering, **P** policy, **F** finance, **M** measurement), or **Start-now only** (actions that can begin under the scenario’s 2026 assumptions). On the Goal tree, use **Prev** and **Next** to step through search matches, **Expand all** to open matching branches, **Collapse** to return to the goal level, and **Fit** for an overview.
 
 ## Maintain the project
 
-Each file in `data/` supplies all three views of one topic. `catalog.js` lists the pages and cross-topic references. The shared renderers are `diagram.js` and `goal-tree.js`, with corresponding stylesheets. The project includes D3 locally in `vendor/`.
+Each file in `data/` supplies all three views of one topic. `catalog.js` lists the pages and cross-topic references. The shared shell and renderers are `shell.js`/`shell.css`, `diagram.js`, `goal-tree.js`, and `work-breakdown.js` (with `work-model.js`), with corresponding stylesheets. The project includes D3 locally in `vendor/`.
 
 Run `node tests/validate.cjs` to check page bindings, goal IDs, dates, graph connectivity, forward dependency cycles and action structure. Feedback links are checked separately from forward dependencies. For an interaction check, follow a map node into its tree, filter actions and return to the same node.

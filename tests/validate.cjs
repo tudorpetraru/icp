@@ -40,6 +40,10 @@ function checkPage(page, dataFile) {
     }
   }
   assert(data.length === 1 && data[0] === dataFile, `${page} should load ${dataFile} exactly once, found [${data}]`);
+  for (const token of ['shell.css', 'shell.js', 'id="sitepages"', 'id="filters"', 'id="inspector"']) {
+    assert(html.includes(token), `${page} missing shared shell requirement: ${token}`);
+  }
+  assert(!/IBM Plex Mono/i.test(html), `${page} must only use Space Grotesk`);
 }
 
 function checkGraph(nodes, links, shadows) {
@@ -193,5 +197,15 @@ for (const g of model.goals) {
   assert.equal(ids.size,graph.nodes.length,g.id);
   for (const n of [g,...g.packages,...g.actions]) assert(ids.has(n.id),n.id);
   for (const e of graph.edges) assert(ids.has(e.source)&&ids.has(e.target),g.id);
+}
+
+// Ensure Work Breakdown, guide, CSS, and shared JS stay aligned on the unified shell and single font.
+for (const token of ['shell.css', 'shell.js', 'id="sitepages"', 'id="filters"', 'id="inspector"']) {
+  assert(workPage.includes(token), `work-breakdown.html missing shared shell requirement: ${token}`);
+}
+for (const file of ['work-breakdown.html', 'guide.html', 'shell.css', 'diagram.css', 'goal-tree.css', 'work-breakdown.css', 'shell.js', 'diagram.js', 'goal-tree.js', 'work-breakdown.js']) {
+  const src = read(file);
+  assert(!/IBM Plex Mono/i.test(src), `${file} must not reference IBM Plex Mono`);
+  if (file.endsWith('.css')) assert(!/--mono\b|--font-mono\b/i.test(src), `${file} must not define monospace font variables`);
 }
 console.log('Verified',model.goals.length,'milestones and',full.nodes.length,'work breakdown nodes.');

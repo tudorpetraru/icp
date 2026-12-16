@@ -4,26 +4,29 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Multiplanetary Society Closure Map</title>
+  <link rel="stylesheet" href="shell.css">
   <link rel="stylesheet" href="diagram.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" media="print" onload="this.media='all'">
   <script defer src="vendor/d3.v7.min.js"></script>
   <script defer src="catalog.js"></script>
+  <script defer src="shell.js"></script>
   <script defer src="data/space.js"></script>
   <script defer src="diagram.js"></script>
 </head>
 <body>
 <noscript>Enable JavaScript to explore the plan.</noscript>
 <header>
-  <nav id="sitepages" aria-label="Dependency maps"></nav>
-  <div class="intro">
-    <div><h1>Multiplanetary Society Closure Map</h1><p>What must a base sustain to become an independent settlement?</p></div>
-    <div id="tools"></div>
+  <nav id="sitepages" class="topbar" aria-label="Site navigation"></nav>
+  <div class="subbar">
+    <div class="title-group"><h1>Multiplanetary Society Closure Map</h1><p class="subtitle">What must a base sustain to become an independent settlement?</p></div>
+    <div id="tools" class="toolbar"></div>
   </div>
 </header>
-<main>
-  <aside id="sidebar" aria-label="Layers and node details"></aside>
-  <div id="chart" aria-label="Interactive dependency graph"></div>
+<main class="workspace">
+  <aside id="filters" class="sidebar sidebar-left" aria-label="Filters"></aside>
+  <div id="chart" class="stage" aria-label="Interactive dependency graph"></div>
+  <aside id="inspector" class="sidebar sidebar-right" aria-label="Details" aria-live="polite"></aside>
 </main>
 <footer></footer>
 <dialog id="guide" aria-label="Map guide">

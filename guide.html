@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Using the maps and goal trees · Integrated Civilizational Plan</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" media="print" onload="this.media='all'">
   <style>
-    :root{--ink:#19202c;--dim:#535e70;--paper:#f6f4ee;--panel:#fcfbf7;--rule:#d8d6cc;--down:#006c8d;--up:#a64e0c;--mono:"IBM Plex Mono",Menlo,Consolas,monospace}
+    :root{--ink:#19202c;--dim:#535e70;--paper:#f6f4ee;--panel:#fcfbf7;--rule:#d8d6cc;--down:#006c8d;--up:#a64e0c;--font:"Space Grotesk","Helvetica Neue",Arial,sans-serif}
     *{box-sizing:border-box}
-    body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.58 "Space Grotesk","Helvetica Neue",Arial,sans-serif}
+    body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.58 var(--font)}
     header{background:var(--panel);border-bottom:1px solid var(--rule)}
     nav,main{max-width:820px;margin:auto;padding-inline:clamp(16px,4vw,36px)}
     nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-block:14px;font-size:14px;font-weight:500}
@@ -21,7 +21,7 @@
     h1{font-size:clamp(32px,5vw,47px)}
     h2{font-size:25px;margin-top:34px}
     p{margin:0 0 14px}
-    .kicker,thead{font:500 12px/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+    .kicker,thead{font:600 12px/1.5 var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
     .lede{font-size:18px}
     table{width:100%;border-collapse:collapse;text-align:left;background:var(--panel);margin:24px 0}
     th,td{border-bottom:1px solid var(--rule);padding:10px 12px}
@@ -31,7 +31,7 @@
     .example{border-left:3px solid var(--down);padding:3px 0 3px 16px}
     ul{padding-left:20px}
     li{margin-bottom:10px}
-    kbd{font:500 .9em var(--mono);background:var(--panel);border:1px solid var(--rule);border-radius:3px;padding:1px 5px}
+    kbd{font:500 .9em var(--font);background:var(--panel);border:1px solid var(--rule);border-radius:3px;padding:1px 5px}
     .up{color:var(--up)}.down{color:var(--down)}
     @media(max-width:520px){th,td{padding:9px 6px}table{font-size:14px}thead{font-size:11px}tbody td{width:21%}}
   </style>
@@ -64,18 +64,18 @@
   <p>Each map explores a scenario. The civilizational plan assumes aligned superintelligence in 2027. The pathways map compares several possible futures. Dates are illustrative, and some sub-goals extend beyond the initial milestone. Columns group years to give crowded periods more room.</p>
   <p class="example">Compare the <a href="index.html#LUNA">lunar industry pilot</a> with the <a href="multiplanetary_society_diagram.html#MOONT2">continuous lunar base</a>. Producing a useful material locally is one test. Keeping residents safe through a supply interruption is another. <strong>Related maps</strong> connects these questions across topics.</p>
   <h2>Trace a dependency</h2>
-  <p>Press <kbd>/</kbd> to search by name or year, or select a node directly. <strong>Direct only</strong> shows immediate connections. <strong>Full trace</strong> follows visible dependencies <strong class="up">upstream in amber</strong> and <strong class="down">downstream in cyan</strong>.</p>
+  <p>Press <kbd>/</kbd> to search in the left Filters sidebar, or select a node directly on the canvas or in the right Details sidebar. <strong>Direct only</strong> shows immediate connections. <strong>Full trace</strong> follows visible dependencies <strong class="up">upstream in amber</strong> and <strong class="down">downstream in cyan</strong>.</p>
   <ul>
     <li><strong>Thick lines</strong> show strong dependencies. Thin lines indicate partial support or alternative routes. Several branches can represent different choices.</li>
     <li><strong>Dashed feedback lines</strong> show how one milestone may influence another, even an earlier one. Dependency traces exclude feedback and red <strong>Risk links</strong>.</li>
-    <li><strong>Layers</strong> lets you show or hide groups. Use <strong>Speculative links</strong> to see lower-confidence connections. These are visible by default in the longevity scenario. With those links hidden, some goals can appear isolated.</li>
+    <li><strong>Left sidebar filters</strong> let you filter by layer, search text, action discipline (R, E, P, F, M), start-now status, and <strong>Speculative links</strong> (visible by default in the longevity scenario). With speculative links hidden, some goals can appear isolated.</li>
     <li><strong>Pulsing rings</strong> indicate work that needs continuing support. Select a node with a dashed outer ring to see its special role in that map.</li>
   </ul>
-  <p>Drag the canvas to pan, scroll to zoom or drag a node to move it. <strong>Fit</strong> frames visible nodes. <strong>Reset</strong> restores the map. Press <kbd>Esc</kbd> or select empty space to clear a trace.</p>
+  <p>Drag the canvas to pan, scroll to zoom or drag a node to move it. <strong>Fit</strong> frames visible nodes. <strong>Reset</strong> restores the map and filters. Press <kbd>Esc</kbd> or select empty space to clear a trace.</p>
   <h2>Find work that can start now</h2>
-  <p>Choose <strong>Goal tree</strong> from a selected milestone. Each pillar groups related goals. Open a goal to inspect its sub-goals, <strong>Done when</strong> tests and actions. Select it again to fold the branch. The panel links back to the corresponding map node.</p>
-  <p>Search the tree and use <strong>Previous</strong> or <strong>Next</strong> to move between matches. Combine <strong>Start-now only</strong> with the action filters for research (R), engineering (E), policy (P), finance (F) or measurement (M). A filled dot marks work that can begin under the 2026 assumptions, including preliminary research on uncertain ideas.</p>
-  <p><strong>Expand all</strong> opens all matching branches. <strong>Collapse</strong> returns to the goal level. <strong>Fit</strong> shows the full overview. On smaller screens, choose <strong>Details</strong> to reach the panel below the tree.</p>
+  <p>Switch to <strong>Goal tree</strong> from the top bar at any time to keep your current scenario and selected milestone. Each pillar groups related goals. Open a goal to inspect its sub-goals, <strong>Done when</strong> tests and actions in the right Details sidebar. Select it again to fold the branch.</p>
+  <p>Search in the left Filters sidebar and use <strong>Prev</strong> or <strong>Next</strong> to move between matches. Combine <strong>Start-now only</strong> with the layer toggles and action filters for research (R), engineering (E), policy (P), finance (F) or measurement (M). A filled dot marks work that can begin under the 2026 assumptions, including preliminary research on uncertain ideas.</p>
+  <p><strong>Expand all</strong> opens all matching branches. <strong>Collapse</strong> returns to the goal level. <strong>Fit</strong> shows the full overview.</p>
 </main>
 </body>
 </html>

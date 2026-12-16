@@ -24,7 +24,8 @@ function createWorkModel() {
       for(const [i,local] of pillar.nodes.entries()) {
         const n=meta.get(local), id=key+'.'+local;
         const goal=add({id,local,key,topic,pillar:pillar.name,code:[t+1,p+1,i+1].join('.'),
-          name:n.name,year:n.year,desc:n.desc,maintain:n.frag==='maintain',risk:plan.RISK.includes(local),
+          name:n.name,year:n.year,desc:n.desc,layer:n.layer,sink:!!n.sink,evidence:n.evidence||'',
+          source:n.source||null,maintain:n.frag==='maintain',risk:plan.RISK.includes(local),
           level:0,goal:id,packages:[],actions:[],links:[]});
         goals.push(goal);
         for(const [j,[name,done,tasks]] of plan.TREE[local].entries()){
@@ -34,7 +35,7 @@ function createWorkModel() {
           for(const [k,str] of tasks.entries()){
             const now=str.startsWith('!'),body=now?str.slice(1):str;
             const action=add({id:pkg.id+'.'+(k+1),key,level:2,goal:id,parent:pkg.id,code:pkg.code+'.'+(k+1),
-              name:body.slice(2),discipline:kinds[body[0]],now});
+              name:body.slice(2),kind:body[0],discipline:kinds[body[0]],now});
             goal.actions.push(action);
             pkg.actions.push(action);
             connect(work,pkg.id,action.id,'work');
