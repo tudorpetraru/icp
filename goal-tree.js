@@ -197,7 +197,7 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
       <section class="filter-section">
         <h3>Links</h3>
         <div class="check-list">
-          <label class="check-row"><input id="specbtn" type="checkbox" ${speculative ? 'checked' : ''}><span>Speculative arcs (${lowCount})</span></label>
+          <label class="check-row check-counted"><input id="specbtn" type="checkbox" ${speculative ? 'checked' : ''}><span>Speculative arcs</span><span class="count">${lowCount}</span></label>
         </div>
       </section>`;
   }
@@ -245,24 +245,31 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
     if (b) moveMatch(+b.dataset.move);
   });
   filterUI.body.addEventListener('change', e => {
-    if (e.target.id === 'filterNow') { nowOnly = e.target.checked; applyFilters(); }
-    if (e.target.id === 'specbtn') { speculative = e.target.checked; refresh(true); }
+    const k = e.target.dataset.kind;
+    if (k) {
+      if (e.target.checked) kindOn.add(k);
+      else kindOn.delete(k);
+      applyFilters();
+    } else if (e.target.id === 'filterNow') {
+      nowOnly = e.target.checked;
+      applyFilters();
+    } else if (e.target.id === 'specbtn') {
+      speculative = e.target.checked;
+      refresh(true);
+    }
+    const sel = k ? `input[data-kind="${k}"]` : `#${e.target.id}`;
+    filterUI.body.querySelector(sel)?.focus({ preventScroll: true });
   });
   filterUI.body.addEventListener('click', e => {
     const btn = e.target.closest('button');
     if (!btn) return;
     if (btn.dataset.action === 'show-all') { hiddenLayers.clear(); applyFilters(); return; }
+    if (btn.dataset.action === 'all-kinds') { kindKeys.forEach(k => kindOn.add(k)); applyFilters(); return; }
     if (btn.dataset.group) {
       const key = btn.dataset.group;
       if (hiddenLayers.has(key)) hiddenLayers.delete(key);
       else if (hiddenLayers.size < Object.keys(LAYERS).length - 1) hiddenLayers.add(key);
       else return;
-      applyFilters();
-      return;
-    }
-    if (btn.dataset.kind) {
-      const k = btn.dataset.kind;
-      if (kindOn.has(k)) kindOn.delete(k); else kindOn.add(k);
       applyFilters();
     }
   });

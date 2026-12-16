@@ -354,8 +354,8 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
       <section class="filter-section">
         <h3>Links</h3>
         <div class="check-list">
-          <label class="check-row"><input id="specbtn" type="checkbox" ${speculative ? 'checked' : ''}><span>Speculative links (${lowCount})</span></label>
-          <label class="check-row risk"><input id="riskbtn" type="checkbox" ${risks ? 'checked' : ''}><span>Risk links (${SHADOW.length})</span></label>
+          <label class="check-row check-counted"><input id="specbtn" type="checkbox" ${speculative ? 'checked' : ''}><span>Speculative links</span><span class="count">${lowCount}</span></label>
+          <label class="check-row check-counted risk"><input id="riskbtn" type="checkbox" ${risks ? 'checked' : ''}><span>Risk links</span><span class="count">${SHADOW.length}</span></label>
         </div>
         ${speculativeOnly && !speculative ? `<p class="filter-note">${speculativeOnly} goals have only speculative links. Turn on <b>Speculative links</b> to see them.</p>` : ''}
       </section>`;
@@ -532,28 +532,32 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
   filterUI.reset.addEventListener('click', resetFilters);
 
   filterUI.body.addEventListener('change', e => {
-    if (e.target.id === 'filterNow') nowOnly = e.target.checked;
-    if (e.target.id === 'specbtn') speculative = e.target.checked;
-    if (e.target.id === 'riskbtn') risks = e.target.checked;
+    const k = e.target.dataset.kind;
+    if (k) {
+      if (e.target.checked) kindOn.add(k);
+      else kindOn.delete(k);
+    } else if (e.target.id === 'filterNow') {
+      nowOnly = e.target.checked;
+    } else if (e.target.id === 'specbtn') {
+      speculative = e.target.checked;
+    } else if (e.target.id === 'riskbtn') {
+      risks = e.target.checked;
+    }
     refresh(true);
+    const sel = k ? `input[data-kind="${k}"]` : `#${e.target.id}`;
+    filterUI.body.querySelector(sel)?.focus({ preventScroll: true });
   });
 
   filterUI.body.addEventListener('click', e => {
     const btn = e.target.closest('button');
     if (!btn) return;
     if (btn.dataset.action === 'show-all') { hidden.clear(); refresh(true); return; }
+    if (btn.dataset.action === 'all-kinds') { kindKeys.forEach(k => kindOn.add(k)); refresh(true); return; }
     if (btn.dataset.group) {
       const key = btn.dataset.group;
       if (hidden.has(key)) hidden.delete(key);
       else if (hidden.size < layers.length - 1) hidden.add(key);
       else return;
-      refresh(true);
-      return;
-    }
-    if (btn.dataset.kind) {
-      const k = btn.dataset.kind;
-      if (kindOn.has(k)) kindOn.delete(k);
-      else kindOn.add(k);
       refresh(true);
     }
   });

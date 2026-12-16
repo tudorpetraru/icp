@@ -196,10 +196,26 @@
   filterUI.reset.addEventListener('click', resetFilters);
 
   filterUI.body.addEventListener('change', e => {
-    if (e.target.id === 'filterNow') { nowOnly = e.target.checked; applyFilters(); return; }
-    if (e.target.id === 'speculative') { speculative = e.target.checked; build(); return; }
-    if (e.target.id === 'related') { relatedOn = e.target.checked; build(); return; }
-    if (e.target.id === 'feedback') { feedbackOn = e.target.checked; build(); }
+    const k = e.target.dataset.kind;
+    if (k) {
+      if (e.target.checked) kindOn.add(k);
+      else kindOn.delete(k);
+      applyFilters();
+    } else if (e.target.id === 'filterNow') {
+      nowOnly = e.target.checked;
+      applyFilters();
+    } else if (e.target.id === 'speculative') {
+      speculative = e.target.checked;
+      build();
+    } else if (e.target.id === 'related') {
+      relatedOn = e.target.checked;
+      build();
+    } else if (e.target.id === 'feedback') {
+      feedbackOn = e.target.checked;
+      build();
+    }
+    const sel = k ? `input[data-kind="${k}"]` : `#${e.target.id}`;
+    filterUI.body.querySelector(sel)?.focus({ preventScroll: true });
   });
 
   filterUI.body.addEventListener('click', e => {
@@ -211,6 +227,11 @@
       else applyFilters();
       return;
     }
+    if (btn.dataset.action === 'all-kinds') {
+      kindKeys.forEach(k => kindOn.add(k));
+      applyFilters();
+      return;
+    }
     if (btn.dataset.group) {
       const key = btn.dataset.group;
       const totalGroups = scope === 'all' ? MAPS.length : Object.keys(PLANS.get(scope).LAYERS).length;
@@ -219,12 +240,6 @@
       else return;
       if (goal) go(lastOverview);
       else applyFilters();
-      return;
-    }
-    if (btn.dataset.kind) {
-      const k = btn.dataset.kind;
-      if (kindOn.has(k)) kindOn.delete(k); else kindOn.add(k);
-      applyFilters();
     }
   });
 

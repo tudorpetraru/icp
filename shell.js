@@ -157,17 +157,29 @@ function renderLayerSection(title, items, hiddenSet, shape = 'dot') {
 }
 
 function renderWorkFilters(nowOnly, nowCount, kindOn, kindCounts) {
+  const allOn = Object.keys(SHELL_KINDS).every(k => kindOn.has(k));
   return `<section class="filter-section">
-    <h3>Work</h3>
-    <label class="check-row">
+    <h3>Readiness</h3>
+    <label class="check-row check-counted">
       <input type="checkbox" id="filterNow" ${nowOnly ? 'checked' : ''}>
-      <span>Start-now only (${nowCount})</span>
+      <span>Start-now only</span>
+      <span class="count">${nowCount}</span>
     </label>
-    <div class="kind-grid">${Object.entries(SHELL_KINDS).map(([k, label]) => `
-      <button type="button" class="kind-pill" data-kind="${k}" aria-pressed="${kindOn.has(k)}" title="${shellEsc(label)}">
+  </section>
+  <section class="filter-section">
+    <div class="section-head">
+      <h3>Action types</h3>
+      <button type="button" data-action="all-kinds"${allOn ? ' disabled' : ''}>Show all</button>
+    </div>
+    <div class="check-list">${Object.entries(SHELL_KINDS).map(([k, label]) => {
+      const checked = kindOn.has(k);
+      return `<label class="check-row check-kind${checked ? '' : ' unchecked'}">
+        <input type="checkbox" data-kind="${k}" ${checked ? 'checked' : ''}>
         <span class="k-badge">${k}</span>
+        <span class="check-label">${shellEsc(label)}</span>
         <span class="count">${kindCounts[k] || 0}</span>
-      </button>`).join('')}</div>
+      </label>`;
+    }).join('')}</div>
   </section>`;
 }
 
