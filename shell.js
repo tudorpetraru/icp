@@ -145,14 +145,17 @@ function renderLayerSection(title, items, hiddenSet, shape = 'dot') {
   return `<section class="filter-section">
     <div class="section-head">
       <h3>${shellEsc(title)}</h3>
-      <button type="button" data-action="show-all">Show all</button>
+      <button type="button" data-action="show-all"${hiddenSet.size === 0 ? ' disabled' : ''}>Show all</button>
     </div>
-    <div class="layer-list">${items.map(item => `
-      <button type="button" class="layer-btn" data-group="${shellEsc(item.key)}" aria-pressed="${!hiddenSet.has(item.key)}">
+    <div class="check-list">${items.map(item => {
+      const checked = !hiddenSet.has(item.key);
+      return `<label class="check-row check-layer${checked ? '' : ' unchecked'}">
+        <input type="checkbox" data-group="${shellEsc(item.key)}" ${checked ? 'checked' : ''}>
         <span class="${marker}" style="--color:${item.color}"></span>
-        <span>${shellEsc(item.name)}</span>
+        <span class="check-label">${shellEsc(item.name)}</span>
         <span class="count">${item.count}</span>
-      </button>`).join('')}</div>
+      </label>`;
+    }).join('')}</div>
   </section>`;
 }
 
@@ -199,7 +202,7 @@ function renderRelSection(title, rows, dirClass) {
         ? `href="${shellEsc(r.href)}"`
         : `type="button" data-go="${shellEsc(r.id)}"`;
       const tag = r.href ? 'a' : 'button';
-      return `<${tag} class="rel-row${dirClass ? ' ' + dirClass : ''}" ${attrs}>
+      return `<${tag} class="rel-row${dirClass ? ' ' + dirClass : ''}${r.cls ? ' ' + r.cls : ''}" ${attrs}>
         <span class="rel-arrow">${shellEsc(r.arrow || '→')}</span>
         <strong>${shellEsc(r.name)}</strong>
         <span class="year">${shellEsc(r.year != null ? String(r.year) : '')}</span>

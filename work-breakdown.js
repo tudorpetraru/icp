@@ -14,7 +14,7 @@
   const hiddenGroups = new Set();
   const kindOn = new Set(kindKeys);
   let speculative = true, relatedOn = true, feedbackOn = false;
-  let visibleNodeIds = null, visibleGoals = [];
+  let visibleNodeIds = null, visibleGoals = [], shownGoals = [];
 
   const inspector = $('inspector'), plot = $('plot'), emptyEl = $('empty');
   const filterUI = initFilterShell($('filters'), 'Find milestones, packages or actions');
@@ -53,6 +53,7 @@
   function openItem(id) {
     const item = index.get(id);
     if (!item) return;
+    hiddenGroups.delete(groupKey(index.get(item.goal)));
     const prefix = (!goal ? scope : lastOverview) === 'all' ? 'all/' : '';
     go(prefix + id, goal?.id === item.goal);
   }
@@ -74,6 +75,8 @@
   $('depth').onchange = () => readPage(true);
 
   const actionPasses = a => (!nowOnly || a.now) && kindOn.has(a.kind);
+  const groupKey = g => scope === 'all' ? g.key : g.layer;
+  const isNodeMuted = n => !goal && hiddenGroups.has(groupKey(index.get(n.goal)));
 
   function goalMatchesQueryAndWork(g) {
     const validActions = g.actions.filter(actionPasses);
@@ -90,9 +93,9 @@
   }
 
   function computeFilterState() {
-    const groupKey = g => scope === 'all' ? g.key : g.layer;
-    visibleGoals = overview.filter(g => !hiddenGroups.has(groupKey(g)) && goalMatchesQueryAndWork(g));
-    const goalSet = new Set(visibleGoals.map(g => g.id));
+    shownGoals = overview.filter(goalMatchesQueryAndWork);
+    visibleGoals = shownGoals.filter(g => !hiddenGroups.has(groupKey(g)));
+    const goalSet = new Set(shownGoals.map(g => g.id));
 
     if (!goal) {
       visibleNodeIds = new Set();
@@ -173,11 +176,13 @@
     $('totals').innerHTML = [total(shown.length, 'milestone'), total(packages.length, 'work package'), total(actions.length, 'action')].join(' · ');
 
     if (marks) {
-      marks.style('display', n => visibleNodeIds.has(n.id) ? null : 'none');
-      paths.style('display', e => visibleNodeIds.has(e.source.id) && visibleNodeIds.has(e.target.id) ? null : 'none');
+      marks.style('display', n => visibleNodeIds.has(n.id) ? null : 'none')
+        .classed('layer-muted', n => isNodeMuted(n));
+      paths.style('display', e => visibleNodeIds.has(e.source.id) && visibleNodeIds.has(e.target.id) ? null : 'none')
+        .classed('layer-muted', e => isNodeMuted(e.source) || isNodeMuted(e.target));
     }
 
-    emptyEl.hidden = goal ? true : visibleGoals.length > 0;
+    emptyEl.hidden = goal ? true : shownGoals.length > 0;
 
     if (goal) renderDetail(goal, selection);
     else renderOverviewList();
@@ -196,8 +201,14 @@
   filterUI.reset.addEventListener('click', resetFilters);
 
   filterUI.body.addEventListener('change', e => {
+    const grp = e.target.dataset.group;
     const k = e.target.dataset.kind;
-    if (k) {
+    if (grp) {
+      if (e.target.checked) hiddenGroups.delete(grp);
+      else hiddenGroups.add(grp);
+      if (goal) { go(lastOverview); return; }
+      applyFilters();
+    } else if (k) {
       if (e.target.checked) kindOn.add(k);
       else kindOn.delete(k);
       applyFilters();
@@ -214,7 +225,7 @@
       feedbackOn = e.target.checked;
       build();
     }
-    const sel = k ? `input[data-kind="${k}"]` : `#${e.target.id}`;
+    const sel = grp ? `input[data-group="${grp}"]` : k ? `input[data-kind="${k}"]` : `#${e.target.id}`;
     filterUI.body.querySelector(sel)?.focus({ preventScroll: true });
   });
 
@@ -230,29 +241,20 @@
     if (btn.dataset.action === 'all-kinds') {
       kindKeys.forEach(k => kindOn.add(k));
       applyFilters();
-      return;
-    }
-    if (btn.dataset.group) {
-      const key = btn.dataset.group;
-      const totalGroups = scope === 'all' ? MAPS.length : Object.keys(PLANS.get(scope).LAYERS).length;
-      if (hiddenGroups.has(key)) hiddenGroups.delete(key);
-      else if (hiddenGroups.size < totalGroups - 1) hiddenGroups.add(key);
-      else return;
-      if (goal) go(lastOverview);
-      else applyFilters();
     }
   });
 
   function renderOverviewList() {
     let section = '', html = '';
-    for (const g of visibleGoals) {
+    for (const g of shownGoals) {
       const title = scope === 'all' ? g.topic.name : g.pillar;
       if (section !== title) {
         section = title;
         html += '<div class="list-group">' + esc(title) + '</div>';
       }
       const nowC = countNow(g.actions);
-      html += `<button type="button" class="item-row" data-go="${g.id}" data-goal="${g.id}">
+      const muted = hiddenGroups.has(groupKey(g));
+      html += `<button type="button" class="item-row${muted ? ' muted' : ''}" data-go="${g.id}" data-goal="${g.id}">
         <span class="dot" style="--color:${colors[g.key]}"></span>
         <strong>${esc(g.name)}</strong>
         <span class="year">${g.year}</span>
@@ -536,7 +538,8 @@
   }
 
   function fit() {
-    const shown = visibleNodeIds ? nodes.filter(n => visibleNodeIds.has(n.id)) : nodes;
+    const activeShown = visibleNodeIds ? nodes.filter(n => visibleNodeIds.has(n.id) && !isNodeMuted(n)) : nodes;
+    const shown = activeShown.length ? activeShown : (visibleNodeIds ? nodes.filter(n => visibleNodeIds.has(n.id)) : nodes);
     if (!shown.length) return;
     const w = plot.clientWidth, h = plot.clientHeight;
     if (!w || !h) return;
@@ -641,12 +644,13 @@
         if (!group.length) continue;
         const x = (d3.min(group, p => p.x) + d3.max(group, p => p.x)) / 2;
         const y = d3.min(group, p => p.y - p.r) - 18;
-        place(m.key, m.name.toUpperCase(), x, y, m.name.length * 8.6 + 10, 20, 'field-label', colors[m.key]);
+        const mutedCls = hiddenGroups.has(m.key) ? 'field-label layer-muted' : 'field-label';
+        place(m.key, m.name.toUpperCase(), x, y, m.name.length * 8.6 + 10, 20, mutedCls, colors[m.key]);
       }
     }
 
     const candidates = points.filter(p => p.x > 0 && p.x < width && p.y > 0 && p.y < height &&
-      (p.n.level === 0 || k > 1.8 * p.n.level))
+      !isNodeMuted(p.n) && (p.n.level === 0 || k > 1.8 * p.n.level))
       .sort((a, b) => a.n.level - b.n.level || (b.n.links?.length || 0) - (a.n.links?.length || 0));
 
     const groups = new Map();

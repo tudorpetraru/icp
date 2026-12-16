@@ -38,6 +38,7 @@
 }
 .edge.feedback { stroke:#8a7049; stroke-dasharray:8 4; opacity:.72; }
 .edge.work { stroke:#67757c; stroke-width:1; opacity:.47; }
+.edge.layer-muted { opacity:.09; stroke:#9aa3af; }
 
 .focused .edge { stroke-width:1.6; opacity:.8; }
 .focused .edge.input { stroke:var(--up); }
@@ -63,6 +64,7 @@
 .graph-node .pick { fill:none; stroke:transparent; stroke-width:2; }
 .graph-node:is(:focus-visible,:hover,.hot,.selected) .pick { stroke:var(--ink); }
 .graph-node.selected .sheet { stroke:var(--down); stroke-width:2; }
+.graph-node.layer-muted:not(.hot) { opacity:.2; filter:grayscale(1); }
 .dimmed { opacity:.13!important; }
 .edge.lit { opacity:1; stroke-width:2.1; }
 .edge.lit.input { stroke:var(--up); }
@@ -77,6 +79,7 @@
   stroke:var(--paper);
   stroke-linejoin:round;
 }
+.field-label.layer-muted { opacity:.28; filter:grayscale(1); }
 .caption {
   font:600 12px var(--font);
   paint-order:stroke;

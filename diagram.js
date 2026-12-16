@@ -87,8 +87,11 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
 
   const matchesWork = n => n.actions.some(a => (!nowOnly || a.now) && kindOn.has(a.kind));
   const matchesQuery = n => !query || n.searchBlob.includes(query);
-  const visible = n => !hidden.has(n.layer) && matchesQuery(n) && matchesWork(n);
-  const edgeVisible = e => visible(node(e.source)) && visible(node(e.target)) && (speculative || e.conf !== 'low');
+  const nodeShown = n => matchesQuery(n) && matchesWork(n);
+  const isLayerMuted = n => hidden.has(n.layer);
+  const nodeActive = n => nodeShown(n) && !isLayerMuted(n);
+  const edgeShown = e => nodeShown(node(e.source)) && nodeShown(node(e.target)) && (speculative || e.conf !== 'low');
+  const edgeActive = e => edgeShown(e) && !isLayerMuted(node(e.source)) && !isLayerMuted(node(e.target));
   const related = (e, n) => e.source === n.id || e.target === n.id;
   const speculativeOnly = nodes.filter(n => !LINKS.some(e => e.conf !== 'low' && related(e, n))).length;
 
@@ -170,7 +173,7 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
     const seen = new Set([start]), paths = new Set();
     for (const id of seen) {
       for (const l of LINKS) {
-        if (l.type === 'f' || l[from] !== id || !edgeVisible(l)) continue;
+        if (l.type === 'f' || l[from] !== id || !edgeActive(l)) continue;
         paths.add(l);
         seen.add(l[to]);
       }
@@ -187,24 +190,33 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
     const sideNodes = new Set();
     if (focus) {
       for (const e of [...LINKS.filter(l => l.type === 'f'), ...(risks ? SHADOW : [])])
-        if (edgeVisible(e) && related(e, focus)) sideNodes.add(e.source === focus.id ? e.target : e.source);
+        if (edgeActive(e) && related(e, focus)) sideNodes.add(e.source === focus.id ? e.target : e.source);
     }
-    dot.style('display', n => visible(n) ? null : 'none').classed('chosen', n => focus === n)
-      .attr('aria-pressed', n => n === selected).attr('opacity', n => active(n) ? 1 : sideNodes.has(n.id) ? .7 : .16);
+    dot.style('display', n => nodeShown(n) ? null : 'none')
+      .classed('chosen', n => focus === n)
+      .classed('layer-muted', n => isLayerMuted(n))
+      .attr('aria-pressed', n => n === selected)
+      .attr('opacity', n => isLayerMuted(n) ? .22 : active(n) ? 1 : sideNodes.has(n.id) ? .7 : .16);
     dot.select('.disc').attr('stroke', n => up?.seen.has(n.id) ? colors.up : down?.seen.has(n.id) ? colors.down : LAYERS[n.layer].color);
     edge.each(function (e) {
       const path = d3.select(this), feedback = e.type === 'f', low = e.conf === 'low';
-      const dir = up?.paths.has(e) ? 'up' : down?.paths.has(e) ? 'down' : null;
-      const lit = dir || (feedback && focus && edgeVisible(e) && related(e, focus));
-      const kind = dir || (feedback ? 'feedback' : 'edge');
-      path.style('display', edgeVisible(e) ? null : 'none').attr('stroke', colors[kind])
+      const shown = edgeShown(e), muted = !edgeActive(e);
+      const dir = !muted && (up?.paths.has(e) ? 'up' : down?.paths.has(e) ? 'down' : null);
+      const lit = !muted && (dir || (feedback && focus && edgeActive(e) && related(e, focus)));
+      const kind = muted ? 'edge' : (dir || (feedback ? 'feedback' : 'edge'));
+      path.style('display', shown ? null : 'none')
+        .classed('layer-muted', muted)
+        .attr('stroke', muted ? '#9aa3af' : colors[kind])
         .attr('stroke-width', (e.type === 's' ? 1.7 : 1.05) + (lit ? 1 : 0))
         .attr('stroke-dasharray', feedback ? '5 5' : low ? '2 4' : null)
-        .attr('opacity', lit ? (low ? .75 : 1) : focus ? .06 : low ? .32 : .44)
+        .attr('opacity', muted ? (focus ? .04 : .12) : lit ? (low ? .75 : 1) : focus ? .06 : low ? .32 : .44)
         .attr('marker-end', lit ? 'url(#arrow-' + kind + ')' : null);
     });
-    shadow.style('display', e => risks && edgeVisible(e) ? null : 'none')
-      .attr('opacity', e => !focus || related(e, focus) ? .9 : .09);
+    shadow.style('display', e => risks && edgeShown(e) ? null : 'none')
+      .classed('layer-muted', e => !edgeActive(e))
+      .attr('stroke', e => edgeActive(e) ? colors.risk : '#9aa3af')
+      .attr('marker-end', e => edgeActive(e) ? 'url(#arrow-risk)' : null)
+      .attr('opacity', e => !edgeActive(e) ? (focus ? .04 : .12) : !focus || related(e, focus) ? .9 : .09);
     return { up, down };
   }
 
@@ -279,7 +291,8 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
   }
 
   function fit(initial = false) {
-    const shown = nodes.filter(visible);
+    const activeShown = nodes.filter(nodeActive);
+    const shown = activeShown.length ? activeShown : nodes.filter(nodeShown);
     if (!shown.length || !viewW || !viewH) return;
     const x0 = initial ? -24 : Math.min(...shown.map(n => n.x - 68));
     const x1 = initial ? worldW + 24 : Math.max(...shown.map(n => n.x + 68));
@@ -316,7 +329,7 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
     });
     draw();
     fit(true);
-    if (selected && visible(selected)) ensureVisible(selected);
+    if (selected && nodeShown(selected)) ensureVisible(selected);
   }
 
   dot.call(d3.drag().clickDistance(4)
@@ -330,8 +343,8 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
     })
     .on('focus', (e, n) => { if (e.currentTarget.matches(':focus-visible')) ensureVisible(n); });
 
-  function renderLeftFilters(shownNodes) {
-    filterUI.status.innerHTML = `<span><b>${shownNodes.length}</b> of ${nodes.length} milestones</span>`;
+  function renderLeftFilters(activeNodes) {
+    filterUI.status.innerHTML = `<span><b>${activeNodes.length}</b> of ${nodes.length} milestones</span>`;
 
     const layerItems = layers.map(key => ({
       key,
@@ -371,14 +384,14 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
     }));
   }
 
-  function renderOverview(shownNodes) {
+  function renderOverview(shownNodes, activeNodes) {
     const shownSet = new Set(shownNodes);
     const groups = PILLARS.map(p => {
       const items = p.nodes.map(node).filter(n => shownSet.has(n));
       if (!items.length) return '';
       return `<div class="list-group">${esc(p.name)}</div>` + items.map(n => {
         const nowCount = n.actions.filter(a => a.now).length;
-        return `<button type="button" class="item-row" data-go="${n.id}">
+        return `<button type="button" class="item-row${isLayerMuted(n) ? ' muted' : ''}" data-go="${n.id}">
           <span class="dot" style="--color:${LAYERS[n.layer].color}"></span>
           <strong>${esc(n.name)}</strong>
           <span class="year">${n.year}</span>
@@ -391,7 +404,7 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
       <h2 class="insp-title">${esc(MAP.heading)}</h2>
       <p class="insp-desc">${esc(MAP.summary)}</p>
       <section class="insp-section">
-        <h3>Milestones · ${shownNodes.length}</h3>
+        <h3>Milestones · ${activeNodes.length}</h3>
         <div>${groups || '<p class="note">No milestones match the active filters.</p>'}</div>
       </section>
       <section class="insp-section">
@@ -411,15 +424,15 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
       const isInput = isInputDir === undefined ? l.target === n.id : isInputDir;
       const other = node(isInput ? l.source : l.target);
       const info = [l.conf === 'low' ? 'Speculative' : '', l.type === 'w' ? 'Partial' : '', l.label].filter(Boolean).join(' · ');
-      return { id: other.id, name: other.name, year: other.year, arrow: isInput ? '←' : '→', info };
+      return { id: other.id, name: other.name, year: other.year, arrow: isInput ? '←' : '→', info, cls: isLayerMuted(other) ? 'muted' : '' };
     });
 
-    const links = LINKS.filter(l => related(l, n) && edgeVisible(l));
+    const links = LINKS.filter(l => related(l, n) && edgeShown(l));
     const input = links.filter(l => l.target === n.id && l.type !== 'f');
     const output = links.filter(l => l.source === n.id && l.type !== 'f');
     const feedback = links.filter(l => l.type === 'f');
-    const risk = risks ? SHADOW.filter(l => related(l, n) && edgeVisible(l)) : [];
-    const hiddenCount = LINKS.filter(l => related(l, n) && !edgeVisible(l)).length;
+    const risk = risks ? SHADOW.filter(l => related(l, n) && edgeShown(l)) : [];
+    const hiddenCount = LINKS.filter(l => related(l, n) && !edgeShown(l)).length;
     const layer = LAYERS[n.layer];
     const nowCount = n.actions.filter(a => a.now).length;
 
@@ -462,14 +475,15 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
   }
 
   function refresh(keepScroll = false) {
-    if (selected && !visible(selected)) selected = null;
-    const shownNodes = nodes.filter(visible);
+    if (selected && (!nodeShown(selected) || isLayerMuted(selected))) selected = null;
+    const shownNodes = nodes.filter(nodeShown);
+    const activeNodes = shownNodes.filter(n => !isLayerMuted(n));
     emptyEl.hidden = shownNodes.length > 0;
     const trace = paint(selected);
-    renderLeftFilters(shownNodes);
+    renderLeftFilters(activeNodes);
 
     const top = inspector.scrollTop;
-    inspector.innerHTML = selected ? renderDetails(selected, trace) : renderOverview(shownNodes);
+    inspector.innerHTML = selected ? renderDetails(selected, trace) : renderOverview(shownNodes, activeNodes);
     inspector.scrollTop = keepScroll ? top : 0;
 
     updateViewLinks({
@@ -478,8 +492,8 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
       workHref: workURL(MAP.key, selected?.id)
     });
 
-    $('stats').textContent = shownNodes.length + ' nodes · ' + LINKS.filter(edgeVisible).length + ' links' +
-      (risks ? ' · ' + SHADOW.filter(edgeVisible).length + ' risks' : '') + ' · Rev ' + MAP.revision;
+    $('stats').textContent = activeNodes.length + ' nodes · ' + LINKS.filter(edgeActive).length + ' links' +
+      (risks ? ' · ' + SHADOW.filter(edgeActive).length + ' risks' : '') + ' · Rev ' + MAP.revision;
   }
 
   function setHash(id) {
@@ -488,7 +502,7 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
 
   function choose(n) {
     hidden.delete(n.layer);
-    if (!visible(n)) {
+    if (!nodeShown(n)) {
       query = '';
       filterUI.search.value = '';
       nowOnly = false;
@@ -532,8 +546,12 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
   filterUI.reset.addEventListener('click', resetFilters);
 
   filterUI.body.addEventListener('change', e => {
+    const grp = e.target.dataset.group;
     const k = e.target.dataset.kind;
-    if (k) {
+    if (grp) {
+      if (e.target.checked) hidden.delete(grp);
+      else hidden.add(grp);
+    } else if (k) {
       if (e.target.checked) kindOn.add(k);
       else kindOn.delete(k);
     } else if (e.target.id === 'filterNow') {
@@ -544,7 +562,7 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
       risks = e.target.checked;
     }
     refresh(true);
-    const sel = k ? `input[data-kind="${k}"]` : `#${e.target.id}`;
+    const sel = grp ? `input[data-group="${grp}"]` : k ? `input[data-kind="${k}"]` : `#${e.target.id}`;
     filterUI.body.querySelector(sel)?.focus({ preventScroll: true });
   });
 
@@ -552,14 +570,7 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
     const btn = e.target.closest('button');
     if (!btn) return;
     if (btn.dataset.action === 'show-all') { hidden.clear(); refresh(true); return; }
-    if (btn.dataset.action === 'all-kinds') { kindKeys.forEach(k => kindOn.add(k)); refresh(true); return; }
-    if (btn.dataset.group) {
-      const key = btn.dataset.group;
-      if (hidden.has(key)) hidden.delete(key);
-      else if (hidden.size < layers.length - 1) hidden.add(key);
-      else return;
-      refresh(true);
-    }
+    if (btn.dataset.action === 'all-kinds') { kindKeys.forEach(k => kindOn.add(k)); refresh(true); }
   });
 
   inspector.addEventListener('click', e => {

@@ -81,6 +81,7 @@ svg text { font-family:var(--font); }
 .node.is-up .n-label { fill:var(--up); }
 .node.is-down .n-label { fill:var(--down); }
 .node.faded { opacity:.42; }
+.node.layer-muted { opacity:.24; filter:grayscale(1); }
 .node.match .n-label {
   font-weight:700;
   text-decoration:underline;
@@ -92,6 +93,7 @@ svg text { font-family:var(--font); }
   stroke:var(--grid);
   stroke-width:1.25;
 }
+.link.layer-muted { opacity:.18; stroke:#a8b0bc!important; }
 .arc {
   fill:none;
   stroke-width:1.6;
@@ -101,3 +103,4 @@ svg text { font-family:var(--font); }
 .arc.w { stroke-dasharray:5 3; }
 .arc.f { stroke-dasharray:1.5 3.5; }
 .arc.low { opacity:.55; }
+.arc.layer-muted { opacity:.14; stroke:#9aa3af!important; }

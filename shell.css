@@ -400,39 +400,6 @@ main.workspace {
   gap:8px;
 }
 
-.layer-list {
-  display:flex;
-  flex-direction:column;
-  gap:2px;
-}
-
-.layer-btn {
-  width:100%;
-  border:none;
-  background:none;
-  border-radius:4px;
-  display:grid;
-  grid-template-columns:11px 1fr auto;
-  align-items:center;
-  justify-content:start;
-  gap:8px;
-  text-align:left;
-  padding:4px 5px;
-  min-height:28px;
-  font-size:12.5px;
-  line-height:1.25;
-}
-.layer-btn:hover { background:var(--panel-alt); }
-.layer-btn[aria-pressed=false] {
-  color:var(--dim);
-  text-decoration:line-through;
-}
-.layer-btn .count {
-  font-size:11.5px;
-  color:var(--dim);
-  font-variant-numeric:tabular-nums;
-}
-
 .dot {
   display:inline-block;
   width:9px;
@@ -440,10 +407,6 @@ main.workspace {
   border-radius:50%;
   background:var(--color,var(--dim));
   flex:none;
-}
-[aria-pressed=false] .dot {
-  background:none;
-  border:1.5px solid var(--dim);
 }
 
 .diamond {
@@ -455,9 +418,12 @@ main.workspace {
   margin:1px;
   flex:none;
 }
-[aria-pressed=false] .diamond {
+
+.unchecked .dot,
+.unchecked .diamond {
   background:none;
   border:1.5px solid var(--dim);
+  opacity:.65;
 }
 
 .check-list {
@@ -482,6 +448,11 @@ main.workspace {
   display:grid;
   grid-template-columns:15px minmax(0,1fr) auto;
   gap:8px;
+}
+.check-row.check-layer {
+  display:grid;
+  grid-template-columns:15px 11px minmax(0,1fr) auto;
+  gap:7px;
 }
 .check-row.check-kind {
   display:grid;
@@ -676,6 +647,10 @@ main.workspace {
 }
 .item-row:hover,
 .rel-row:hover { background:var(--panel-alt); }
+.item-row.muted,
+.rel-row.muted { opacity:.42; filter:grayscale(1); }
+.item-row.muted:hover,
+.rel-row.muted:hover { opacity:.75; }
 .item-row strong,
 .rel-row strong { font-weight:600; font-size:13px; }
 .item-row small,

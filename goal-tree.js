@@ -91,24 +91,39 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
   let availableCounts = Object.fromEntries(kindKeys.map(k => [k, 0]));
   let nowCount = 0;
   let layerCounts = Object.fromEntries(Object.keys(LAYERS).map(l => [l, 0]));
+  let activeStats = { g: 0, s: 0, a: 0, n: 0 };
 
   const empty = document.createElement('div');
   empty.id = 'empty';
   empty.className = 'empty-state';
   empty.setAttribute('role', 'status');
   empty.hidden = true;
-  empty.innerHTML = '<strong>No matching actions</strong><p>Try another search or include more layers and action types.</p><button type="button" id="emptyClear">Clear filters</button>';
+  empty.innerHTML = '<strong>No matching actions</strong><p>Try another search or include more action types.</p><button type="button" id="emptyClear">Clear filters</button>';
   wrap.appendChild(empty);
   empty.querySelector('#emptyClear').onclick = () => clearFilters();
 
   function active() {
-    return query !== '' || nowOnly || hiddenLayers.size > 0 || kindOn.size !== kindKeys.length;
+    return query !== '' || nowOnly || kindOn.size !== kindKeys.length;
   }
   function hit(o) {
     return !!query && o !== ROOT && [o.name, o.done, o.meta?.year, o.meta?.desc].some(s => s != null && String(s).toLowerCase().includes(query));
   }
   function children(o) { return visible.get(o)?.children || []; }
   function counts(o) { return visible.get(o).counts; }
+  function goalOf(o) {
+    let p = o;
+    while (p && p.type !== 'goal') p = p.parent;
+    return p || null;
+  }
+  function isLayerMuted(o) {
+    if (!o || o.type === 'root') return false;
+    if (o.type === 'pillar') {
+      const kids = children(o);
+      return kids.length > 0 && kids.every(g => hiddenLayers.has(g.meta.layer));
+    }
+    const g = goalOf(o);
+    return !!(g && hiddenLayers.has(g.meta.layer));
+  }
 
   function goalMatchesWorkAndQuery(G, fromParent) {
     const matched = fromParent || hit(G);
@@ -127,31 +142,38 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
     const available = Object.fromEntries(kindKeys.map(k => [k, 0]));
     layerCounts = Object.fromEntries(Object.keys(LAYERS).map(l => [l, 0]));
     nowCount = 0;
+    activeStats = { g: 0, s: 0, a: 0, n: 0 };
 
-    function visit(o, fromParent) {
+    function visit(o, fromParent, inMutedLayer) {
       const matched = hit(o);
       const c = { g: 0, s: 0, a: 0, n: 0 };
       const kids = [];
       if (o.type === 'act') {
         if ((nowOnly && !o.now) || (query && !matched && !fromParent)) return false;
-        available[o.kind]++;
+        if (!inMutedLayer) available[o.kind]++;
         if (!kindOn.has(o.kind)) return false;
-        if (o.now) nowCount++;
+        if (!inMutedLayer && o.now) nowCount++;
         c.a = 1;
         c.n = Number(o.now);
       } else if (o.type === 'goal') {
+        const muted = hiddenLayers.has(o.meta.layer);
         if (goalMatchesWorkAndQuery(o, fromParent)) layerCounts[o.meta.layer]++;
-        if (hiddenLayers.has(o.meta.layer)) return false;
         for (const child of o.children) {
-          if (!visit(child, fromParent || matched)) continue;
+          if (!visit(child, fromParent || matched, muted)) continue;
           kids.push(child);
           for (const key of Object.keys(c)) c[key] += counts(child)[key];
         }
         if (!kids.length) return false;
         c.g++;
+        if (!muted) {
+          activeStats.g++;
+          activeStats.s += c.s;
+          activeStats.a += c.a;
+          activeStats.n += c.n;
+        }
       } else {
         for (const child of o.children) {
-          if (!visit(child, fromParent || matched)) continue;
+          if (!visit(child, fromParent || matched, inMutedLayer)) continue;
           kids.push(child);
           for (const key of Object.keys(c)) c[key] += counts(child)[key];
         }
@@ -162,22 +184,21 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
       return true;
     }
 
-    visit(ROOT, false);
+    visit(ROOT, false, false);
     availableCounts = available;
     matches = Object.values(ALL).filter(o => visible.get(o)?.matched);
     const c = counts(ROOT);
 
-    stats.innerHTML = `${c.g} goals · ${c.s} sub-goals · ${c.a} actions · ${c.n} can start now`;
+    stats.innerHTML = `${activeStats.g} goals · ${activeStats.s} sub-goals · ${activeStats.a} actions · ${activeStats.n} can start now`;
     empty.hidden = c.a !== 0;
     for (const b of document.querySelectorAll('#fit,#expand,#collapse')) b.disabled = !c.a;
   }
 
   function renderLeftFilters() {
-    const c = counts(ROOT);
     const idx = matches.indexOf(selected);
     const matchInfo = matches.length
       ? `<span><b>${idx >= 0 ? (idx + 1) + ' of ' : ''}${matches.length}</b> ${matches.length === 1 ? 'match' : 'matches'}</span>`
-      : `<span><b>${c.g}</b> goals · <b>${c.a}</b> actions</span>`;
+      : `<span><b>${activeStats.g}</b> goals · <b>${activeStats.a}</b> actions</span>`;
     const matchNav = matches.length > 1
       ? `<span class="match-nav"><button type="button" data-move="-1">Prev</button><button type="button" data-move="1">Next</button></span>`
       : '';
@@ -245,8 +266,15 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
     if (b) moveMatch(+b.dataset.move);
   });
   filterUI.body.addEventListener('change', e => {
+    const grp = e.target.dataset.group;
     const k = e.target.dataset.kind;
-    if (k) {
+    if (grp) {
+      if (e.target.checked) hiddenLayers.delete(grp);
+      else hiddenLayers.add(grp);
+      if (selected && isLayerMuted(selected)) selected = null;
+      filter();
+      refresh(true);
+    } else if (k) {
       if (e.target.checked) kindOn.add(k);
       else kindOn.delete(k);
       applyFilters();
@@ -257,21 +285,14 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
       speculative = e.target.checked;
       refresh(true);
     }
-    const sel = k ? `input[data-kind="${k}"]` : `#${e.target.id}`;
+    const sel = grp ? `input[data-group="${grp}"]` : k ? `input[data-kind="${k}"]` : `#${e.target.id}`;
     filterUI.body.querySelector(sel)?.focus({ preventScroll: true });
   });
   filterUI.body.addEventListener('click', e => {
     const btn = e.target.closest('button');
     if (!btn) return;
-    if (btn.dataset.action === 'show-all') { hiddenLayers.clear(); applyFilters(); return; }
-    if (btn.dataset.action === 'all-kinds') { kindKeys.forEach(k => kindOn.add(k)); applyFilters(); return; }
-    if (btn.dataset.group) {
-      const key = btn.dataset.group;
-      if (hiddenLayers.has(key)) hiddenLayers.delete(key);
-      else if (hiddenLayers.size < Object.keys(LAYERS).length - 1) hiddenLayers.add(key);
-      else return;
-      applyFilters();
-    }
+    if (btn.dataset.action === 'show-all') { hiddenLayers.clear(); filter(); refresh(true); return; }
+    if (btn.dataset.action === 'all-kinds') { kindKeys.forEach(k => kindOn.add(k)); applyFilters(); }
   });
 
   const svg = d3.select('#tree'), g = svg.append('g');
@@ -335,7 +356,8 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
     gHead.selectAll('text').data(COLNAMES.slice(0, maxDepth + 1)).join('text')
       .attr('class', 'colhead').attr('x', (d, i) => COLX[i] - 6).attr('y', minX - 34).text(d => d);
 
-    gLinks.selectAll('path').data(h.links(), d => d.target.data.data.id).join('path').attr('class', 'link')
+    gLinks.selectAll('path').data(h.links(), d => d.target.data.data.id).join('path')
+      .attr('class', d => 'link' + (isLayerMuted(d.target.data.data) ? ' layer-muted' : ''))
       .attr('d', d3.linkHorizontal().source(l => ({ y: l.source.y + WIDTH[l.source.depth] - 5, x: l.source.x })).x(d => d.y).y(d => d.x))
       .style('stroke', d => { const t = d.target.data.data; return t.type === 'goal' ? layerColor(t.meta.layer) : null; })
       .style('stroke-opacity', d => d.target.data.data.type === 'goal' ? .45 : null);
@@ -405,6 +427,7 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
     const dn = selected && selected.type === 'goal' && (downs[selected.id] || []).some(u => u.id === o.id && okArc(u));
     s.classed('sel', selected && selected.id === o.id).classed('is-up', !!up).classed('is-down', !!dn)
       .classed('match', !!d.data.hit)
+      .classed('layer-muted', isLayerMuted(o))
       .classed('faded', !!(selected && selected.type === 'goal' && o.type === 'goal' && !up && !dn && selected.id !== o.id));
   }
 
@@ -413,10 +436,11 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
     if (selected && selected.type === 'goal' && pos[selected.id]) {
       const me = pos[selected.id];
       const okArc = e => speculative || e.conf !== 'low';
-      (ups[selected.id] || []).forEach(u => { if (pos[u.id] && okArc(u)) arcs.push({ a: pos[u.id], b: me, dir: 'up', st: u.st, conf: u.conf, k: u.id + '>' }); });
-      (downs[selected.id] || []).forEach(u => { if (pos[u.id] && okArc(u)) arcs.push({ a: me, b: pos[u.id], dir: 'down', st: u.st, conf: u.conf, k: '>' + u.id }); });
+      (ups[selected.id] || []).forEach(u => { if (pos[u.id] && okArc(u)) arcs.push({ a: pos[u.id], b: me, dir: 'up', st: u.st, conf: u.conf, k: u.id + '>', srcId: u.id, dstId: selected.id }); });
+      (downs[selected.id] || []).forEach(u => { if (pos[u.id] && okArc(u)) arcs.push({ a: me, b: pos[u.id], dir: 'down', st: u.st, conf: u.conf, k: '>' + u.id, srcId: selected.id, dstId: u.id }); });
     }
-    gArcs.selectAll('path').data(arcs, d => d.k).join('path').attr('class', d => `arc ${d.dir} ${d.st} ${d.conf}`)
+    gArcs.selectAll('path').data(arcs, d => d.k).join('path')
+      .attr('class', d => `arc ${d.dir} ${d.st} ${d.conf}${isLayerMuted(ALL[d.srcId]) || isLayerMuted(ALL[d.dstId]) ? ' layer-muted' : ''}`)
       .attr('d', d => {
         const x = d.a.y - 10, y1 = d.a.x, y2 = d.b.x;
         const bulge = Math.min(82, 20 + Math.abs(y2 - y1) * .11);
@@ -473,6 +497,14 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
   }
 
   function activate(o) {
+    if (isLayerMuted(o)) {
+      if (o.type === 'pillar') children(o).forEach(g => hiddenLayers.delete(g.meta.layer));
+      else {
+        const gNode = goalOf(o);
+        if (gNode && gNode.meta) hiddenLayers.delete(gNode.meta.layer);
+      }
+      filter();
+    }
     if (selected === o && o !== ROOT && open.has(o.id)) open.delete(o.id);
     else open.add(o.id);
     selected = o;
@@ -482,10 +514,12 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
   function goTo(id) {
     const o = ALL[id];
     if (!o) return;
-    if (!visible.has(o)) {
-      let gNode = o;
-      while (gNode && gNode.type !== 'goal') gNode = gNode.parent;
-      if (gNode && gNode.meta) hiddenLayers.delete(gNode.meta.layer);
+    if (!visible.has(o) || isLayerMuted(o)) {
+      if (o.type === 'pillar') children(o).forEach(g => hiddenLayers.delete(g.meta.layer));
+      else {
+        const gNode = goalOf(o);
+        if (gNode && gNode.meta) hiddenLayers.delete(gNode.meta.layer);
+      }
       filter();
       if (!visible.has(o)) clearFilters();
     }
@@ -553,7 +587,8 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
       name: nodeMeta[e.id].name,
       year: nodeMeta[e.id].year,
       arrow,
-      info: [e.st === 'w' ? 'Partial support' : '', e.conf === 'low' ? 'Speculative' : '', e.label].filter(Boolean).join(' · ')
+      info: [e.st === 'w' ? 'Partial support' : '', e.conf === 'low' ? 'Speculative' : '', e.label].filter(Boolean).join(' · '),
+      cls: isLayerMuted(ALL[e.id]) ? 'muted' : ''
     }));
     const direct = e => e.st !== 'f', feedback = e => e.st === 'f';
     const hiddenCount = [...u, ...d, ...ro, ...ri].filter(e => !okEdge(e)).length;
@@ -616,8 +651,8 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
         <p class="note">No actions match these filters.</p>`;
     } else if (!o || o.type === 'root') {
       const pillarRows = PILLARS.filter(p => visible.has(ALL[p.id])).map(p => {
-        const c = counts(ALL[p.id]);
-        return `<button type="button" class="item-row" data-go="${p.id}">
+        const pNode = ALL[p.id], c = counts(pNode);
+        return `<button type="button" class="item-row${isLayerMuted(pNode) ? ' muted' : ''}" data-go="${p.id}">
           <span class="dot" style="--color:var(--ink);border-radius:2px"></span>
           <strong>${esc(p.name)}</strong>
           <span class="year">${c.g} goals</span>
@@ -637,7 +672,7 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
       const c = counts(o);
       const goalRows = children(o).map(G => {
         const k = counts(G);
-        return `<button type="button" class="item-row" data-go="${G.id}">
+        return `<button type="button" class="item-row${isLayerMuted(G) ? ' muted' : ''}" data-go="${G.id}">
           <span class="dot" style="--color:${layerColor(G.meta.layer)}"></span>
           <strong>${esc(G.name)}</strong>
           <span class="year">${G.meta.year}</span>

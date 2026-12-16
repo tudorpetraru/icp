@@ -20,6 +20,8 @@
   stroke-width:1.8;
 }
 .node.chosen .label { text-decoration:underline; }
+.node.layer-muted { filter:grayscale(1); }
+.node.layer-muted .pulse { animation:none; opacity:0; }
 .node .pulse { animation:breathe 3.8s ease-in-out infinite; }
 @keyframes breathe { 0%,100% { opacity:.16; } 50% { opacity:.68; } }
 @media (prefers-reduced-motion:reduce) { .node .pulse { animation:none; opacity:.5; } }
@@ -30,6 +32,7 @@
   stroke-linecap:round;
   pointer-events:none;
 }
+.edge.layer-muted { stroke:#9aa3af; }
 
 .axis text {
   font:500 12.5px var(--font);
