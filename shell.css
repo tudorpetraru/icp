@@ -677,6 +677,8 @@ main.workspace {
 .insp-section h3.risk { color:var(--risk); }
 
 .pkg-card {
+  display:flex;
+  flex-direction:column;
   border:1px solid var(--rule);
   border-radius:6px;
   overflow:hidden;

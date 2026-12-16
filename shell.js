@@ -234,7 +234,7 @@ function renderPackageCards(packages, opts = {}) {
     }).join('');
 
     return `<section class="pkg-card${activePkg ? ' active' : ''}">
-      <${pkgAttrs}><span>${shellEsc(p.name)}</span>${p.code ? `<span class="pkg-code">${shellEsc(p.code)}</span>` : ''}</${pkgTag}>
+      <${pkgTag} ${pkgAttrs}><span>${shellEsc(p.name)}</span>${p.code ? `<span class="pkg-code">${shellEsc(p.code)}</span>` : ''}</${pkgTag}>
       <p class="pkg-done"><b>Done when</b> ${shellEsc(p.done)}</p>
       ${actsHtml}
     </section>`;

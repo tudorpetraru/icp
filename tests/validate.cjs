@@ -199,6 +199,12 @@ for (const g of model.goals) {
   for (const n of [g,...g.packages,...g.actions]) assert(ids.has(n.id),n.id);
   for (const e of graph.edges) assert(ids.has(e.source)&&ids.has(e.target),g.id);
 }
+const sampleGoal = model.goals[0];
+const navCardHtml = context.renderPackageCards(sampleGoal.packages.slice(0, 1), { pkgNavigable: true, actNavigable: true });
+const staticCardHtml = context.renderPackageCards(sampleGoal.packages.slice(0, 1), { pkgNavigable: false, actNavigable: false });
+assert(navCardHtml.startsWith('<section class="pkg-card') && navCardHtml.includes('<button type="button" class="pkg-head"'), 'renderPackageCards navigable header malformed');
+assert(staticCardHtml.startsWith('<section class="pkg-card') && staticCardHtml.includes('<div class="pkg-head"'), 'renderPackageCards static header malformed');
+assert(!/<(?:type|class)=/i.test(navCardHtml + staticCardHtml), 'renderPackageCards emitted malformed HTML tag');
 
 // Ensure Work Breakdown, guide, CSS, and shared JS stay aligned on the unified shell and single font.
 for (const token of ['shell.css', 'shell.js', 'id="sitepages"', 'id="filters"', 'id="inspector"']) {

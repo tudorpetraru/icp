@@ -458,8 +458,8 @@
 
   function focusLayout(data) {
     const byId = new Map(nodes.map(n => [n.id, n]));
-    function card(n, x, w, tag, kind) {
-      n.w = w; n.ax = x; n.tag = tag; n.kind = kind;
+    function card(n, x, w, tag, role) {
+      n.w = w; n.ax = x; n.tag = tag; n.role = role;
       n.lines = wrap(n.name, w - 28, 13);
       n.h = n.lines.length * 16 + 35;
     }
@@ -496,7 +496,7 @@
     for (const n of nodes) {
       if (n.ax === 365) n.ay -= (y - 10) / 2;
       n.x = n.ax; n.y = n.ay;
-      n.radius = n.kind === 'milestone' ? 37 : n.w / 2;
+      n.radius = n.role === 'milestone' ? 37 : n.w / 2;
     }
   }
 
@@ -512,7 +512,7 @@
       n.ax = x * space; n.ay = y * space;
       n.x = n.ax + Math.cos(angle) * r; n.y = n.ay + Math.sin(angle) * r;
       n.radius = n.level === 0 ? 9 + Math.min(n.links.length, 14) * .45 : n.level === 1 ? 6 : 4.7;
-      n.kind = ['milestone', 'package', 'action'][n.level];
+      n.role = ['milestone', 'package', 'action'][n.level];
     }
   }
 
@@ -610,7 +610,7 @@
           .attr('width', n.w + delta * 2).attr('height', n.h + delta * 2).attr('rx', 5);
       }
       const x = -n.w / 2 + 12, y = -n.h / 2;
-      const ink = paint[n.kind] || (n.level === 2 ? (n.now ? '#09725f' : '#535e70') : color);
+      const ink = paint[n.role] || (n.level === 2 ? (n.now ? '#09725f' : '#535e70') : color);
       el.append('text').attr('class', 'tag').attr('x', x).attr('y', y + 17).style('fill', ink).text(n.tag);
       n.lines.forEach((s, i) => el.append('text').attr('x', x).attr('y', y + 35 + i * 16).text(s));
     }
@@ -820,7 +820,7 @@
       .attr('class', e => 'edge ' + e.kind + (e.low ? ' low' : ''));
     shapes.selectAll('*').remove();
     marks = shapes.selectAll('g').data(nodes).join('g')
-      .attr('class', n => 'graph-node ' + n.kind).attr('data-id', n => n.id)
+      .attr('class', n => 'graph-node ' + n.role).attr('data-id', n => n.id)
       .attr('role', 'button').attr('tabindex', (n, i) => i === 0 ? 0 : -1)
       .attr('aria-label', n => n.name + ', ' + (n.level === 0 ? 'milestone, ' + n.year + ', ' + n.topic.name : n.level === 1 ? 'work package' : 'action'))
       .each(glyph);
