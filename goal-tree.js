@@ -705,6 +705,7 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
         ${renderMetaPills(pills)}
         <p class="insp-desc">${esc(m.desc)}</p>
         <p class="insp-ref">${m.source ? `<a href="${esc(m.source[1])}" target="_blank" rel="noopener">${esc(m.source[0])} ↗</a>` : esc(MAP.noteLabel)}</p>
+        ${renderChallengeBox({ scenarioKey: MAP.key, scenarioName: MAP.heading, nodeId: o.id, nodeName: m.name, year: m.year, page: MAP.file, hash: o.id })}
         ${goalConnections(o)}
         <section class="insp-section">
           <h3>Work packages · ${pkgList.length}</h3>
@@ -716,6 +717,7 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
         ${crumbs(o)}
         <div class="eyebrow">Sub-goal</div>
         <h2 class="insp-title">${esc(o.name)}</h2>
+        ${renderChallengeBox({ scenarioKey: MAP.key, scenarioName: MAP.heading, nodeId: o.id, nodeName: o.name, year: goalOf(o).meta.year, page: MAP.file, hash: o.id })}
         <section class="insp-section">
           ${renderPackageCards([pkg], { pkgNavigable: false, actNavigable: true, activePkgId: o.id })}
         </section>`;
@@ -727,6 +729,7 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
         <h2 class="insp-title">${esc(o.name)}</h2>
         ${renderMetaPills([{ text: o.now ? 'Can start now' : 'Waits on upstream goals', cls: o.now ? 'now' : '' }])}
         <p class="insp-desc"><b>Serves:</b> ${esc(o.parent.name)} — done when ${esc(o.parent.done)}</p>
+        ${renderChallengeBox({ scenarioKey: MAP.key, scenarioName: MAP.heading, nodeId: o.id, nodeName: o.name, year: goalOf(o).meta.year, page: MAP.file, hash: o.id })}
         <section class="insp-section">
           <h3>Sibling actions</h3>
           ${renderPackageCards([parentPkg], { pkgNavigable: true, actNavigable: true, activeActId: o.id })}

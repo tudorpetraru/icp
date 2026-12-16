@@ -206,6 +206,44 @@ assert(navCardHtml.startsWith('<section class="pkg-card') && navCardHtml.include
 assert(staticCardHtml.startsWith('<section class="pkg-card') && staticCardHtml.includes('<div class="pkg-head"'), 'renderPackageCards static header malformed');
 assert(!/<(?:type|class)=/i.test(navCardHtml + staticCardHtml), 'renderPackageCards emitted malformed HTML tag');
 
+// Verify social card, starter traces, challenge issue links, and meta tags across all pages.
+const ogStat = fs.statSync(path.join(root, 'og-card.png'));
+assert(ogStat.isFile() && ogStat.size > 1024, 'og-card.png missing or empty');
+
+const starters = vm.runInContext('STARTER_TRACES', context);
+for (const entry of catalog) {
+  const items = starters[entry.key];
+  assert(list(items) && items.length >= 2, `Missing STARTER_TRACES for ${entry.key}`);
+  const goalIds = new Set(model.goals.filter(g => g.key === entry.key).map(g => g.local));
+  for (const item of items) {
+    assert(text(item.label) && text(item.desc), `Starter trace in ${entry.key} missing label/desc`);
+    if (item.id) assert(goalIds.has(item.id), `Unknown starter trace node ${entry.key}.${item.id}`);
+    else assert(item.filter === 'now', `Starter trace in ${entry.key} must specify id or filter:"now"`);
+  }
+}
+
+const challengeHtml = context.renderChallengeBox({
+  scenarioKey: sampleGoal.key,
+  scenarioName: sampleGoal.topic.name,
+  nodeId: sampleGoal.local,
+  nodeName: sampleGoal.name,
+  year: sampleGoal.year,
+  page: 'index.html',
+  hash: sampleGoal.local
+});
+assert(challengeHtml.includes('https://github.com/tudorpetraru/icp/issues/new?title='), 'renderChallengeBox missing GitHub issue link');
+
+const allHtmlPages = [
+  ...catalog.flatMap(entry => [entry.diagram, entry.file]),
+  'work-breakdown.html',
+  'guide.html'
+];
+for (const page of allHtmlPages) {
+  const html = read(page);
+  assert(html.includes('name="description"'), `${page} missing meta description`);
+  assert(html.includes('property="og:image"'), `${page} missing og:image`);
+}
+
 // Ensure Work Breakdown, guide, CSS, and shared JS stay aligned on the unified shell and single font.
 for (const token of ['shell.css', 'shell.js', 'id="sitepages"', 'id="filters"', 'id="inspector"']) {
   assert(workPage.includes(token), `work-breakdown.html missing shared shell requirement: ${token}`);

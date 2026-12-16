@@ -4,6 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Using the maps and goal trees · Integrated Civilizational Plan</title>
+  <meta name="description" content="How to read and trace the Integrated Civilizational Plan: 5 dependency maps, paired goal trees, work breakdown network, filters, and how to challenge any milestone on GitHub.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Integrated Civilizational Plan">
+  <meta property="og:title" content="Using the maps and goal trees · Integrated Civilizational Plan">
+  <meta property="og:description" content="How to explore 219 milestones, 372 work packages, and 321 actions starting in 2026 — and how to challenge any dependency or completion test.">
+  <meta property="og:url" content="https://tudorpetraru.github.io/icp/guide.html">
+  <meta property="og:image" content="https://tudorpetraru.github.io/icp/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Integrated Civilizational Plan interactive dependency blueprint preview">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Using the maps and goal trees · Integrated Civilizational Plan">
+  <meta name="twitter:description" content="How to explore 219 milestones, 372 work packages, and 321 actions starting in 2026.">
+  <meta name="twitter:image" content="https://tudorpetraru.github.io/icp/og-card.png">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Crect width='26' height='26' rx='6' fill='%23f6f4ee'/%3E%3Cpath d='M5 6L20 13L5 20Z' fill='none' stroke='%23435265' stroke-width='1.7'/%3E%3Ccircle cx='5' cy='6' r='3.8' fill='%23418898'/%3E%3Ccircle cx='5' cy='20' r='3.8' fill='%23cd782d'/%3E%3Ccircle cx='20' cy='13' r='4.6' fill='%23222c3b'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" media="print" onload="this.media='all'">
   <style>
@@ -11,71 +26,89 @@
     *{box-sizing:border-box}
     body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.58 var(--font)}
     header{background:var(--panel);border-bottom:1px solid var(--rule)}
-    nav,main{max-width:820px;margin:auto;padding-inline:clamp(16px,4vw,36px)}
+    nav,main{max-width:860px;margin:auto;padding-inline:clamp(16px,4vw,36px)}
     nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-block:14px;font-size:14px;font-weight:500}
+    .nav-links{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
     a{color:var(--down);text-underline-offset:3px}
     a:hover{text-decoration-thickness:2px}
     :focus-visible{outline:2px solid var(--down);outline-offset:3px}
     main{padding-block:clamp(28px,6vw,52px) 60px}
     h1,h2{line-height:1.13;letter-spacing:-.035em;margin:0 0 14px;text-wrap:balance}
     h1{font-size:clamp(32px,5vw,47px)}
-    h2{font-size:25px;margin-top:34px}
+    h2{font-size:25px;margin-top:36px}
     p{margin:0 0 14px}
     .kicker,thead{font:600 12px/1.5 var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
     .lede{font-size:18px}
-    table{width:100%;border-collapse:collapse;text-align:left;background:var(--panel);margin:24px 0}
+    table{width:100%;border-collapse:collapse;text-align:left;background:var(--panel);margin:24px 0;border:1px solid var(--rule)}
     th,td{border-bottom:1px solid var(--rule);padding:10px 12px}
-    th{font-weight:500}
-    tbody td{width:23%}
+    th{font-weight:600}
+    tbody td{width:14%}
     tbody a{display:inline-block;padding-block:3px}
-    .example{border-left:3px solid var(--down);padding:3px 0 3px 16px}
+    .example{border-left:3px solid var(--down);padding:4px 0 4px 16px}
     ul{padding-left:20px}
     li{margin-bottom:10px}
     kbd{font:500 .9em var(--font);background:var(--panel);border:1px solid var(--rule);border-radius:3px;padding:1px 5px}
     .up{color:var(--up)}.down{color:var(--down)}
-    @media(max-width:520px){th,td{padding:9px 6px}table{font-size:14px}thead{font-size:11px}tbody td{width:21%}}
+    .callout{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:16px 18px;margin-top:16px}
+    @media(max-width:560px){th,td{padding:9px 8px}table{font-size:14px}thead{font-size:11px}tbody td{width:17%}}
   </style>
 </head>
 <body>
 <header>
   <nav aria-label="Project">
     <a href="index.html">← Civilizational plan</a>
-    <a href="README.md">Project notes</a>
+    <div class="nav-links">
+      <a href="work-breakdown.html#all">Work breakdown</a>
+      <a href="https://github.com/tudorpetraru/icp" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    </div>
   </nav>
 </header>
 <main>
   <p class="kicker">Integrated Civilizational Plan</p>
   <h1>Using the maps and goal trees</h1>
-  <p class="lede">Choose a map to see what a milestone depends on and what it could enable. Open the paired goal tree to see the work involved and how to tell when it is done.</p>
-  <table aria-label="All five maps and their goal trees">
-    <thead><tr><th scope="col">Topic</th><th scope="col">Map</th><th scope="col">Tree</th></tr></thead>
+  <p class="lede">Choose a scenario to explore through three linked views: a <strong>Dependency map</strong> showing what a milestone relies on and enables, a <strong>Goal tree</strong> detailing sub-goals and completion tests, and an interactive <strong>Work breakdown</strong> network.</p>
+  <table aria-label="All five scenarios and their three views">
+    <thead><tr><th scope="col">Topic</th><th scope="col">Map</th><th scope="col">Tree</th><th scope="col">Work</th></tr></thead>
     <tbody>
-      <tr><th scope="row">Civilizational plan</th><td><a href="index.html" aria-label="Civilizational plan map">Map</a></td><td><a href="icp_goal_tree.html" aria-label="Civilizational plan goal tree">Tree</a></td></tr>
-      <tr><th scope="row">Multiplanetary society</th><td><a href="multiplanetary_society_diagram.html" aria-label="Multiplanetary map">Map</a></td><td><a href="icp_goal_tree_multiplanetary.html" aria-label="Multiplanetary goal tree">Tree</a></td></tr>
-      <tr><th scope="row">AGI transition</th><td><a href="agi_transition_map.html" aria-label="AGI transition map">Map</a></td><td><a href="icp_goal_tree_agi_transition.html" aria-label="AGI transition goal tree">Tree</a></td></tr>
-      <tr><th scope="row">Superintelligence pathways</th><td><a href="superintelligence_pathways_map.html" aria-label="Superintelligence pathways map">Map</a></td><td><a href="icp_goal_tree_superintelligence.html" aria-label="Superintelligence goal tree">Tree</a></td></tr>
-      <tr><th scope="row">Longevity</th><td><a href="longevity_immortality_blueprint.html" aria-label="Longevity map">Map</a></td><td><a href="icp_goal_tree_longevity.html" aria-label="Longevity goal tree">Tree</a></td></tr>
+      <tr><th scope="row">Civilizational plan</th><td><a href="index.html" aria-label="Civilizational plan map">Map</a></td><td><a href="icp_goal_tree.html" aria-label="Civilizational plan goal tree">Tree</a></td><td><a href="work-breakdown.html#icp" aria-label="Civilizational plan work breakdown">Work</a></td></tr>
+      <tr><th scope="row">Multiplanetary society</th><td><a href="multiplanetary_society_diagram.html" aria-label="Multiplanetary map">Map</a></td><td><a href="icp_goal_tree_multiplanetary.html" aria-label="Multiplanetary goal tree">Tree</a></td><td><a href="work-breakdown.html#space" aria-label="Multiplanetary work breakdown">Work</a></td></tr>
+      <tr><th scope="row">AGI transition</th><td><a href="agi_transition_map.html" aria-label="AGI transition map">Map</a></td><td><a href="icp_goal_tree_agi_transition.html" aria-label="AGI transition goal tree">Tree</a></td><td><a href="work-breakdown.html#agi" aria-label="AGI transition work breakdown">Work</a></td></tr>
+      <tr><th scope="row">Superintelligence pathways</th><td><a href="superintelligence_pathways_map.html" aria-label="Superintelligence pathways map">Map</a></td><td><a href="icp_goal_tree_superintelligence.html" aria-label="Superintelligence goal tree">Tree</a></td><td><a href="work-breakdown.html#asi" aria-label="Superintelligence work breakdown">Work</a></td></tr>
+      <tr><th scope="row">Longevity</th><td><a href="longevity_immortality_blueprint.html" aria-label="Longevity map">Map</a></td><td><a href="icp_goal_tree_longevity.html" aria-label="Longevity goal tree">Tree</a></td><td><a href="work-breakdown.html#longevity" aria-label="Longevity work breakdown">Work</a></td></tr>
+      <tr><th scope="row">All five scenarios</th><td>—</td><td>—</td><td><a href="work-breakdown.html#all" aria-label="All scenarios work breakdown">All</a></td></tr>
     </tbody>
   </table>
-  <h2 id="work"><a href="work-breakdown.html">Work breakdown</a></h2>
-  <p>Each diamond represents a goal. Drag a milestone to stretch the network, or select it to see its work packages, actions and linked milestones. Select a package to highlight its actions and read the completion test. <a href="work-breakdown.html#icp.FUS">Explore Fusion Power</a>.</p>
-  <p>Use <strong>Show</strong> to expand the entire graph through work packages or actions. Zoom in for more labels. Distance reflects the layout, not time or effort. Dotted lines connect related scenarios. Dashed links mark speculative relationships. The overview filters affect the overview only.</p>
+
+  <h2 id="work"><a href="work-breakdown.html#all">Work breakdown</a></h2>
+  <p>The Work breakdown view lets you switch between <strong>All</strong> scenarios combined (219 milestones, 372 work packages, 681 actions) or any individual scenario from the top bar. Each diamond is a milestone; select one to inspect its work packages, <strong>Done when</strong> completion tests, individual actions, and direct cross-scenario connections.</p>
+  <p>Hovering gently flexes nearby connections and settles cleanly when you move away. Drag any milestone to rearrange the network, or use the <strong>Show</strong> menu to expand the overview through <strong>+ Work packages</strong> or <strong>+ All actions</strong>. Distance reflects the layout, not time or effort. Dotted lines connect related scenarios; dashed links mark speculative relationships.</p>
+
   <h2>Read the year on the node</h2>
-  <p>Each map explores a scenario. The civilizational plan assumes aligned superintelligence in 2027. The pathways map compares several possible futures. Dates are illustrative, and some sub-goals extend beyond the initial milestone. Columns group years to give crowded periods more room.</p>
-  <p class="example">Compare the <a href="index.html#LUNA">lunar industry pilot</a> with the <a href="multiplanetary_society_diagram.html#MOONT2">continuous lunar base</a>. Producing a useful material locally is one test. Keeping residents safe through a supply interruption is another. <strong>Related maps</strong> connects these questions across topics.</p>
+  <p>Each map explores a scenario. The civilizational plan assumes aligned superintelligence in 2027 to separate design speed from physical construction, clinical validation, and political consent. The pathways map compares several possible futures. Dates are illustrative, and some sub-goals extend beyond the initial milestone. Columns group years to give crowded periods room.</p>
+  <p class="example">Compare the <a href="index.html#LUNA">lunar industry pilot</a> with the <a href="multiplanetary_society_diagram.html#MOONT2">continuous lunar base</a>. Producing a useful material locally is one test. Keeping residents safe through a supply interruption is another. <strong>Related scenarios</strong> connects these questions across topics without making one a strict prerequisite for the other.</p>
+
   <h2>Trace a dependency</h2>
-  <p>Press <kbd>/</kbd> to search in the left Filters sidebar, or select a node directly on the canvas or in the right Details sidebar. <strong>Direct only</strong> shows immediate connections. <strong>Full trace</strong> follows visible dependencies <strong class="up">upstream in amber</strong> and <strong class="down">downstream in cyan</strong>.</p>
+  <p>Not sure where to begin? Use the <strong>Start here</strong> cards in the right sidebar or the <strong>Try tracing</strong> strip at the bottom of the map for one-click starter traces (such as <a href="index.html#FUS">Fusion Power</a> or <a href="index.html#GOV">Governance &amp; Coordination</a>). Or press <kbd>/</kbd> to search in the left <strong>Filters</strong> sidebar, or select any node directly on the canvas.</p>
+  <p><strong>Full trace</strong> follows visible dependencies <strong class="up">upstream in amber</strong> and <strong class="down">downstream in cyan</strong>. Switch to <strong>Direct only</strong> to inspect immediate neighbors.</p>
   <ul>
-    <li><strong>Thick lines</strong> show strong dependencies. Thin lines indicate partial support or alternative routes. Several branches can represent different choices.</li>
+    <li><strong>Thick lines</strong> show strong dependencies. Thin lines indicate partial support or alternative routes.</li>
     <li><strong>Dashed feedback lines</strong> show how one milestone may influence another, even an earlier one. Dependency traces exclude feedback and red <strong>Risk links</strong>.</li>
-    <li><strong>Left sidebar filters</strong> let you filter by layer, search text, action discipline (R, E, P, F, M), start-now status, and <strong>Speculative links</strong> (visible by default in the longevity scenario). With speculative links hidden, some goals can appear isolated.</li>
-    <li><strong>Pulsing rings</strong> indicate work that needs continuing support. Select a node with a dashed outer ring to see its special role in that map.</li>
+    <li><strong>Layers / Scenarios checkboxes</strong> let you focus on specific domains without losing context: unchecked layers stay visible as grayed-out nodes and links, and <strong>Show all</strong> restores everything.</li>
+    <li><strong>Readiness &amp; Action types</strong> separate <strong>Start-now only</strong> (321 actions across all five scenarios that can begin in 2026 without waiting for ASI) from the five discipline checkboxes: <strong>R</strong> research, <strong>E</strong> engineering, <strong>P</strong> policy, <strong>F</strong> finance, and <strong>M</strong> measurement.</li>
+    <li><strong>Links toggles</strong> control <strong>Speculative links</strong> (visible by default in the longevity scenario) and <strong>Risk links</strong> on maps, <strong>Speculative arcs</strong> on trees, and <strong>Related scenarios</strong> / <strong>Feedback</strong> on the work breakdown.</li>
+    <li><strong>Pulsing rings</strong> indicate maintained states that decay without ongoing work. Double dashed outer rings mark irreducible sinks or veto gates.</li>
   </ul>
-  <p>Drag the canvas to pan, scroll to zoom or drag a node to move it. <strong>Fit</strong> frames visible nodes. <strong>Reset</strong> restores the map and filters. Press <kbd>Esc</kbd> or select empty space to clear a trace.</p>
+  <p>Drag the canvas to pan, scroll to zoom, or drag a node to reposition it. <strong>Fit</strong> frames visible nodes. <strong>Reset</strong> restores the map and filters. Press <kbd>Esc</kbd> or select empty space to clear a trace.</p>
+
   <h2>Find work that can start now</h2>
-  <p>Switch to <strong>Goal tree</strong> from the top bar at any time to keep your current scenario and selected milestone. Each pillar groups related goals. Open a goal to inspect its sub-goals, <strong>Done when</strong> tests and actions in the right Details sidebar. Select it again to fold the branch.</p>
-  <p>Search in the left Filters sidebar and use <strong>Prev</strong> or <strong>Next</strong> to move between matches. Combine <strong>Start-now only</strong> with the layer toggles and action filters for research (R), engineering (E), policy (P), finance (F) or measurement (M). A filled dot marks work that can begin under the 2026 assumptions, including preliminary research on uncertain ideas.</p>
-  <p><strong>Expand all</strong> opens all matching branches. <strong>Collapse</strong> returns to the goal level. <strong>Fit</strong> shows the full overview.</p>
+  <p>Switch to <strong>Goal tree</strong> from the top bar at any time to keep your current scenario and selected milestone. Each pillar groups related goals. Open a goal to inspect its sub-goals, <strong>Done when</strong> tests, and actions in the right Details sidebar. Select it again to fold the branch.</p>
+  <p>Search in the left Filters sidebar and use <strong>Prev</strong> or <strong>Next</strong> to move between matches. Combine <strong>Start-now only</strong> with the layer and action-type checkboxes. A filled green dot marks work that can begin under the 2026 assumptions, including preliminary research on uncertain ideas. <strong>Expand all</strong> opens all matching branches, <strong>Collapse</strong> returns to the goal level, and <strong>Fit</strong> frames the tree.</p>
+
+  <h2>Challenge the plan &amp; contribute</h2>
+  <div class="callout">
+    <p>Every scenario here is an open, falsifiable model—meant to surface hidden bottlenecks and testable claims rather than claim authority. If you spot a missing prerequisite, an unrealistic completion test, a better primary source, or an error in what can start in 2026, open any milestone and click <strong>Challenge this node on GitHub ↗</strong> in the right-hand Details sidebar.</p>
+    <p style="margin-bottom:0">That opens a pre-filled issue on <a href="https://github.com/tudorpetraru/icp" target="_blank" rel="noopener noreferrer">github.com/tudorpetraru/icp</a> linked straight to the milestone you were inspecting.</p>
+  </div>
 </main>
 </body>
 </html>

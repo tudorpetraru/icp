@@ -1,5 +1,7 @@
 // Shared UI shell helpers across Dependency Map, Goal Tree, and Work Breakdown.
 // Keep top-level scope side-effect-free so Node validation scripts can load it without a DOM.
+const REPO_URL = 'https://github.com/tudorpetraru/icp';
+const SITE_URL = 'https://tudorpetraru.github.io/icp/';
 const SHELL_FONT = '"Space Grotesk", "Helvetica Neue", Arial, sans-serif';
 const SHELL_KINDS = {
   R: 'Research',
@@ -70,6 +72,13 @@ function renderTopNav(navEl, cfg) {
     ? `<button type="button" id="guidebtn" class="guide-btn" aria-haspopup="dialog">Guide</button>`
     : `<a class="guide-btn" href="${shellEsc(cfg.guideHref || 'guide.html')}">Guide</a>`;
 
+  const githubEl = `<a class="guide-btn github-btn" href="${REPO_URL}" target="_blank" rel="noopener noreferrer" aria-label="View source on GitHub">
+    <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/>
+    </svg>
+    <span>GitHub</span>
+  </a>`;
+
   navEl.innerHTML = `
     <a class="brand" href="index.html" aria-label="ICP overview">
       <svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true">
@@ -87,7 +96,7 @@ function renderTopNav(navEl, cfg) {
       <a id="navViewTree" href="${shellEsc(treeHref)}"${cfg.view === 'tree' ? ' aria-current="page"' : ''}>Goal tree</a>
       <a id="navViewWork" href="${shellEsc(workHref)}"${cfg.view === 'work' ? ' aria-current="page"' : ''}>Work breakdown</a>
     </div>
-    ${guideEl}`;
+    <div class="nav-actions">${guideEl}${githubEl}</div>`;
 
   const sel = navEl.querySelector('.scenario-select');
   if (cfg.onScopeChange) {
@@ -239,4 +248,32 @@ function renderPackageCards(packages, opts = {}) {
       ${actsHtml}
     </section>`;
   }).join('');
+}
+
+function challengeIssueURL({ scenarioKey, scenarioName, nodeId, nodeName, year, page, hash }) {
+  const title = `[${scenarioKey}.${nodeId}] ${nodeName}: challenge / source`;
+  const liveUrl = `${SITE_URL}${page}#${encodeURIComponent(hash || nodeId)}`;
+  const body = [
+    `**Scenario:** ${scenarioName} (\`${scenarioKey}\`)`,
+    `**Milestone:** ${nodeName} (\`${nodeId}\`, scenario year ${year})`,
+    `**Direct link:** ${liveUrl}`,
+    '',
+    '### What should change?',
+    '- [ ] Wrong or missing dependency link',
+    '- [ ] Unrealistic or incomplete completion test',
+    '- [ ] Missing or stronger primary source / empirical evidence',
+    '- [ ] Year or start-now (2026) classification',
+    '',
+    '### Details & citations',
+    'Describe the constraint, missing prerequisite, or reference:'
+  ].join('\n');
+  return `${REPO_URL}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+}
+
+function renderChallengeBox(info) {
+  const url = challengeIssueURL(info);
+  return `<div class="challenge-box">
+    <a class="button challenge-link" href="${shellEsc(url)}" target="_blank" rel="noopener noreferrer">Challenge this node on GitHub ↗</a>
+    <span class="challenge-hint">Dispute a link, date, test, or suggest a source</span>
+  </div>`;
 }

@@ -45,6 +45,34 @@ const RELATED = [
   ['agi.TREATY','asi.DEAL'], ['agi.SAFETY','asi.SAFETYCASE'], ['agi.VERIFY','asi.VERIFY']
 ];
 
+const STARTER_TRACES = {
+  icp: [
+    { id: 'FUS', label: 'Fusion Power', desc: 'Trace upstream & downstream dependencies' },
+    { id: 'GOV', label: 'Governance & Coordination', desc: 'An irreducible sink ASI cannot solve alone' },
+    { filter: 'now', label: 'Start-now 2026 work', desc: 'Filter to actions that need no ASI' }
+  ],
+  space: [
+    { id: 'MOONT2', label: 'Continuous Lunar Base', desc: 'T2 closure gates through a supply stop' },
+    { id: 'T5', label: 'T5 Civilization', desc: 'Full multi-generation closure chain' },
+    { filter: 'now', label: 'Start-now 2026 work', desc: 'Closure work that can start today' }
+  ],
+  agi: [
+    { id: 'TRIGGERS', label: 'Decision Triggers', desc: 'Observable signals that shift policy' },
+    { id: 'POSTWORK', label: 'Post-Work Social Contract', desc: 'Institutional chain for labor transition' },
+    { filter: 'now', label: 'Start-now 2026 work', desc: 'No-regret policies ready in 2026' }
+  ],
+  asi: [
+    { id: 'BRANCH', label: 'Control Branch Point', desc: 'Compare three governance pathways' },
+    { id: 'RACE', label: 'Race or Slowdown?', desc: 'Trace both endings of AI 2027' },
+    { filter: 'now', label: 'Start-now 2026 work', desc: 'Safety & verification work starting now' }
+  ],
+  longevity: [
+    { id: 'LEV', label: 'Longevity Escape Velocity', desc: 'What repeated repair depends on' },
+    { id: 'IDENTITY', label: 'Personal Continuity Contract', desc: 'Original brain vs. digital successor' },
+    { filter: 'now', label: 'Start-now 2026 work', desc: 'Trials & research starting in 2026' }
+  ]
+};
+
 // Classic scripts also work when the pages are opened directly from disk.
 // Namespacing matters because different scenarios reuse goal IDs such as ASI.
 const PLANS = new Map();

@@ -319,6 +319,7 @@
       ${renderMetaPills(pills)}
       <p class="insp-desc">${esc(g.desc)}</p>
       ${g.source ? `<p class="insp-ref"><a target="_blank" rel="noopener" href="${esc(g.source[1])}">${esc(g.source[0])} ↗</a></p>` : ''}
+      ${renderChallengeBox({ scenarioKey: g.key, scenarioName: plan.MAP.heading, nodeId: g.local, nodeName: g.name, year: g.year, page: 'work-breakdown.html', hash: g.id })}
       ${renderRelSection('Direct inputs', toRows('input', () => '←'), 'up')}
       ${renderRelSection('Direct outputs', toRows('output', () => '→'), 'down')}
       ${renderRelSection('Related scenarios', toRows('related', () => '↗'), '')}

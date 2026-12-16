@@ -172,6 +172,13 @@ header { border-bottom:1px solid var(--rule); z-index:4; }
   color:#ffffff;
 }
 
+.nav-actions {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  flex:none;
+}
+
 .guide-btn {
   flex:none;
   font-size:12.5px;
@@ -185,8 +192,11 @@ header { border-bottom:1px solid var(--rule); z-index:4; }
   text-decoration:none;
   display:inline-flex;
   align-items:center;
+  gap:6px;
   white-space:nowrap;
 }
+
+.github-btn svg { flex:none; }
 
 .guide-btn:hover {
   color:var(--ink);
@@ -791,6 +801,122 @@ main.workspace {
   line-height:1.45;
 }
 
+/* Starter traces & challenge box */
+.starter-list {
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+
+.starter-btn {
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:flex-start;
+  gap:2px;
+  text-align:left;
+  padding:8px 10px;
+  background:var(--paper);
+  border:1px solid var(--rule);
+  border-radius:6px;
+  min-height:0;
+}
+.starter-btn:hover {
+  border-color:var(--down);
+  background:var(--panel-alt);
+}
+.starter-btn strong {
+  font-size:12.5px;
+  font-weight:600;
+  color:var(--down);
+}
+.starter-btn small {
+  font-size:11.5px;
+  color:var(--dim);
+  line-height:1.35;
+}
+
+.starter-bar {
+  position:absolute;
+  left:14px;
+  bottom:14px;
+  z-index:3;
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px;
+  max-width:calc(100% - 28px);
+  padding:6px 8px 6px 11px;
+  background:rgba(252,251,247,.94);
+  backdrop-filter:blur(4px);
+  border:1px solid var(--rule);
+  border-radius:8px;
+  box-shadow:0 4px 16px rgba(25,32,44,.08);
+}
+.starter-label {
+  font-size:11.5px;
+  font-weight:600;
+  color:var(--dim);
+  margin-right:2px;
+  white-space:nowrap;
+}
+.starter-pill {
+  min-height:26px;
+  padding:3px 9px;
+  font-size:12px;
+  font-weight:600;
+  color:var(--ink);
+  background:var(--paper);
+  border-radius:5px;
+}
+.starter-pill:hover {
+  border-color:var(--down);
+  color:var(--down);
+  background:var(--panel);
+}
+.starter-close {
+  border:none;
+  background:none;
+  min-height:24px;
+  min-width:24px;
+  padding:0 4px;
+  font-size:16px;
+  line-height:1;
+  color:var(--dim);
+}
+.starter-close:hover {
+  background:var(--panel-alt);
+  color:var(--ink);
+}
+
+.challenge-box {
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  background:var(--paper);
+  border:1px solid var(--rule);
+  border-radius:6px;
+  padding:9px 10px;
+}
+.challenge-link {
+  width:100%;
+  font-size:12px;
+  font-weight:600;
+  color:var(--ink);
+  background:var(--panel);
+}
+.challenge-link:hover {
+  border-color:var(--down);
+  color:var(--down);
+}
+.challenge-hint {
+  font-size:11.5px;
+  color:var(--dim);
+  text-align:center;
+  line-height:1.35;
+}
+
 /* Unified footer */
 footer {
   display:flex;
@@ -857,6 +983,9 @@ footer {
 @media (max-width:680px) {
   .topbar { padding:6px 10px; gap:6px; flex-wrap:wrap; }
   .topbar .brand span { display:none; }
+  .github-btn span { display:none; }
+  .github-btn { padding:5px 8px; }
+  .starter-bar { display:none; }
   .scenario-select { flex:1; max-width:none; }
   .view-switch { order:3; width:100%; justify-content:space-between; }
   .view-switch a { flex:1; text-align:center; padding:5px 4px; font-size:11.5px; }

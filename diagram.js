@@ -62,6 +62,8 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
   let selected = null;
   let direct = false;
   let currentZoom = 1;
+  let starterDismissed = false;
+  const starters = (typeof STARTER_TRACES !== 'undefined' && STARTER_TRACES[MAP.key]) || [];
 
   renderTopNav($('sitepages'), {
     view: 'map',
@@ -168,6 +170,48 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
   emptyEl.innerHTML = '<strong>No matching milestones</strong><p>Try another search or enable more layers and action types.</p><button type="button" id="emptyClear">Clear filters</button>';
   chart.appendChild(emptyEl);
   emptyEl.querySelector('#emptyClear').onclick = () => resetFilters();
+
+  const starterBar = document.createElement('div');
+  starterBar.className = 'starter-bar';
+  starterBar.setAttribute('role', 'region');
+  starterBar.setAttribute('aria-label', 'Starter traces');
+  if (starters.length) {
+    starterBar.innerHTML = `<span class="starter-label">Try tracing:</span>` +
+      starters.map((s, idx) => `<button type="button" class="starter-pill" data-starter-idx="${idx}" title="${esc(s.desc)}">${esc(s.label)}</button>`).join('') +
+      `<button type="button" class="starter-close" aria-label="Dismiss starter traces">×</button>`;
+    chart.appendChild(starterBar);
+    starterBar.addEventListener('click', e => {
+      e.stopPropagation();
+      if (e.target.closest('.starter-close')) {
+        starterDismissed = true;
+        starterBar.hidden = true;
+        return;
+      }
+      const btn = e.target.closest('[data-starter-idx]');
+      if (btn) applyStarter(starters[Number(btn.dataset.starterIdx)]);
+    });
+  } else {
+    starterBar.hidden = true;
+  }
+
+  function applyStarter(item) {
+    if (!item) return;
+    if (item.id && node(item.id)) {
+      choose(node(item.id));
+      return;
+    }
+    if (item.filter === 'now') {
+      hidden.clear();
+      query = '';
+      filterUI.search.value = '';
+      kindKeys.forEach(k => kindOn.add(k));
+      nowOnly = true;
+      selected = null;
+      setHash('');
+      refresh();
+      fit();
+    }
+  }
 
   function walk(start, from, to) {
     const seen = new Set([start]), paths = new Set();
@@ -400,9 +444,18 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
       }).join('');
     }).join('');
 
+    const starterHtml = starters.length ? `<section class="insp-section">
+        <h3>Start here</h3>
+        <div class="starter-list">${starters.map((s, idx) => `<button type="button" class="starter-btn" data-starter-idx="${idx}">
+          <strong>${esc(s.label)} →</strong>
+          <small>${esc(s.desc)}</small>
+        </button>`).join('')}</div>
+      </section>` : '';
+
     return `<div class="eyebrow">Overview</div>
       <h2 class="insp-title">${esc(MAP.heading)}</h2>
       <p class="insp-desc">${esc(MAP.summary)}</p>
+      ${starterHtml}
       <section class="insp-section">
         <h3>Milestones · ${activeNodes.length}</h3>
         <div>${groups || '<p class="note">No milestones match the active filters.</p>'}</div>
@@ -460,6 +513,7 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
       ${renderMetaPills(pills)}
       <p class="insp-desc">${esc(n.desc)}</p>
       ${n.source ? `<p class="insp-ref"><a target="_blank" rel="noopener" href="${esc(n.source[1])}">${esc(n.source[0])} ↗</a></p>` : ''}
+      ${renderChallengeBox({ scenarioKey: MAP.key, scenarioName: MAP.heading, nodeId: n.id, nodeName: n.name, year: n.year, page: MAP.diagram, hash: n.id })}
       ${hiddenCount ? `<p class="note">${hiddenCount} adjacent ${hiddenCount === 1 ? 'link is' : 'links are'} hidden by filters.</p>` : ''}
       ${renderRelSection('Direct inputs', mapEdgeRows(input, true), 'up')}
       ${indirectUp ? `<p class="note">+ ${indirectUp} indirect upstream</p>` : ''}
@@ -479,6 +533,8 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
     const shownNodes = nodes.filter(nodeShown);
     const activeNodes = shownNodes.filter(n => !isLayerMuted(n));
     emptyEl.hidden = shownNodes.length > 0;
+    starterBar.hidden = !starters.length || starterDismissed || !!selected || !!query || nowOnly ||
+      hidden.size > 0 || kindOn.size !== kindKeys.length || !shownNodes.length;
     const trace = paint(selected);
     renderLeftFilters(activeNodes);
 
@@ -576,7 +632,8 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
   inspector.addEventListener('click', e => {
     const btn = e.target.closest('button');
     if (!btn) return;
-    const { go, command } = btn.dataset;
+    const { go, command, starterIdx } = btn.dataset;
+    if (starterIdx !== undefined) { applyStarter(starters[Number(starterIdx)]); return; }
     if (go) { choose(node(go)); return; }
     if (command === 'back') { clear(); return; }
     if (command === 'direct' || command === 'full') {
