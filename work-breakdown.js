@@ -188,10 +188,14 @@
   const measure=document.createElement('canvas').getContext('2d');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let simulation, nodes=[], edges=[], marks, paths, transform=d3.zoomIdentity, mode=0;
+  let glyphScale=1;
   let dragging=false,lit=null, animation=0;
   const zoom=d3.zoom().scaleExtent([.04,9]).on('zoom',e=>{
+    const previous=transform.k;
     transform=e.transform;
-    stage.attr('transform',transform);
+    // Pan the layer, but zoom only the distances between node centres.
+    stage.attr('transform','translate('+transform.x+','+transform.y+')');
+    if(previous!==transform.k)draw();
     hideTip();
     scheduleLabels();
   });
@@ -303,24 +307,38 @@
     const y0=d3.min(nodes,n=>n.y-(n.h/2||n.radius)),y1=d3.max(nodes,n=>n.y+(n.h/2||n.radius));
     const margin=mobile.matches?14:28,top=goal?20:43,bottom=54;
     const k=Math.min(goal?1.26:2.6,(w-2*margin)/(x1-x0),(h-top-bottom)/(y1-y0));
+    // Size glyphs once for this layout. Wheel, pinch and buttons preserve it.
+    glyphScale=Math.min(1,Math.max(goal ? .04 : mode ? .35 : .5,k));
+    draw();
     svg.call(zoom.transform,d3.zoomIdentity.translate(w/2,(h+top-bottom)/2).scale(Math.max(.04,k))
       .translate(-(x0+x1)/2,-(y0+y1)/2));
   }
   function route(e) {
-    const a=e.source,b=e.target;
+    const a=e.source,b=e.target,k=transform.k,s=glyphScale;
+    const ax=a.x*k,ay=a.y*k,bx=b.x*k,by=b.y*k;
     if(!goal){
-      const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1;
-      const end=(b.radius+2)/len;
-      return 'M'+a.x+','+a.y+' L'+(b.x-dx*end)+','+(b.y-dy*end);
+      // A quadratic arc bends to the left of the directed chord. Clip along
+      // both tangents so arrowheads stay just outside the target at any zoom.
+      const dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy);
+      if(len<=(a.radius+b.radius)*s+2)return '';
+      const bend=Math.min(.18,65/len);
+      const cx=(ax+bx)/2-dy*bend,cy=(ay+by)/2+dx*bend;
+      const tangent=Math.hypot(cx-ax,cy-ay);
+      const start=a.radius*s/tangent,end=(b.radius*s+1)/tangent;
+      return 'M'+(ax+(cx-ax)*start)+','+(ay+(cy-ay)*start)+
+        ' Q'+cx+','+cy+' '+(bx+(cx-bx)*end)+','+(by+(cy-by)*end);
     }
-    const step=b.x>=a.x?1:-1;
-    const x=a.x+step*(a.radius+2),end=b.x-step*(b.radius+3);
-    const y=a.y-(a.id===goal.id?16:0),last=b.y-(b.id===goal.id?16:0);
+    const step=bx>=ax?1:-1;
+    const x=ax+step*(a.radius+2)*s,end=bx-step*(b.radius+3)*s;
+    const y=ay-(a.id===goal.id?16*s:0),last=by-(b.id===goal.id?16*s:0);
     const mid=(x+end)/2;
-    return 'M'+x+','+y+' C'+mid+','+y+' '+mid+','+last+' '+end+','+last;
+    // Even cards on the same row get a gentle arc.
+    const bow=Math.max(0,1-Math.abs(last-y)/30)*Math.min(18,Math.abs(end-x)*.2);
+    return 'M'+x+','+y+' C'+mid+','+(y-bow)+' '+mid+','+(last-bow)+' '+end+','+last;
   }
   function draw(){
-    marks.attr('transform',n=>'translate('+n.x+','+n.y+')');
+    const k=transform.k;
+    marks.attr('transform',n=>'translate('+n.x*k+','+n.y*k+') scale('+glyphScale+')');
     paths.attr('d',route);
     scheduleLabels();
   }
@@ -367,7 +385,7 @@
     animation=0;
     if(goal)return;
     const width=plot.clientWidth,height=plot.clientHeight,k=transform.k;
-    const points=nodes.map(n=>({n,x:transform.applyX(n.x),y:transform.applyY(n.y),r:n.radius*k}));
+    const points=nodes.map(n=>({n,x:transform.applyX(n.x),y:transform.applyY(n.y),r:n.radius*glyphScale}));
     const used=[],placed=[];
     function place(key,words,x,y,w,h,cls,color) {
       const l=x-w/2,t=y-h/2,r=l+w,b=t+h;
@@ -451,14 +469,15 @@
   }
   function bind() {
     marks.call(d3.drag().clickDistance(4)
+      .subject((e,n)=>({x:n.x*transform.k,y:n.y*transform.k}))
       .on('start',(e,n)=>{
         dragging=true;hideTip();
         if(!e.active&&!reduced.matches)simulation.alphaTarget(.22).restart();
         n.fx=n.x;n.fy=n.y;
       })
       .on('drag',(e,n)=>{
-        n.fx=e.x;n.fy=e.y;
-        if(reduced.matches){n.x=e.x;n.y=e.y;draw();}
+        n.fx=e.x/transform.k;n.fy=e.y/transform.k;
+        if(reduced.matches){n.x=n.fx;n.y=n.fy;draw();}
       })
       .on('end',(e,n)=>{
         n.fx=n.fy=null;
