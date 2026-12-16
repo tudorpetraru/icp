@@ -1,5 +1,6 @@
-// Shared by the dependency map and its goal tree. Years belong to this scenario.
-const MAP = {
+// Shared across all three views. Years belong to this scenario.
+registerPlan({
+MAP: {
   "file": "icp_goal_tree_multiplanetary.html",
   "title": "Multiplanetary Goal Tree",
   "rev": "Decomposition of the Closure Map · 35 goals",
@@ -25,9 +26,9 @@ const MAP = {
   ],
   "revision": "B",
   "summary": "What must a base sustain to become an independent settlement?"
-};
+},
 
-const LAYERS = {
+LAYERS: {
   "premise": {
     "name": "Closure premise",
     "color": "#e94560"
@@ -64,9 +65,9 @@ const LAYERS = {
     "name": "Settlement tiers",
     "color": "#2a9d8f"
   }
-};
+},
 
-const NODES = [
+NODES: [
   {"id":"LOGIC","name":"Minimum-Gate Logic","layer":"premise","year":2026,"frag":"maintain","sink":false,"desc":"Score each site against the requirements of its claimed tier. A failed requirement caps the tier, however much cargo arrives. The Moon, Mars and free space are alternative routes.","r":24},
   {"id":"LAUNCH","name":"Routine Orbital Logistics","layer":"transport","year":2035,"frag":"maintain","sink":false,"desc":"Delivered tonnage, recovery from fleet stand-downs and common cargo interfaces matter more than headline dollars per kilogram.","r":18},
   {"id":"STAND","name":"Common Interfaces","layer":"transport","year":2032,"frag":"maintain","sink":false,"desc":"Docking, cargo, fluids, data and rescue standards are institutional technology. Proprietary stacks turn every emergency into a bespoke negotiation.","r":15},
@@ -102,9 +103,9 @@ const NODES = [
   {"id":"FREET3","name":"Free-Space T3 Habitat","layer":"outcome","year":2090,"frag":"maintain","sink":true,"desc":"A rotating habitat must meet the same food, repair, care, radiation, budget and civil rights tests as a surface settlement. Validate the gravity environment for residents before declaring T3.","r":19},
   {"id":"T4","name":"T4 Industrial Base","layer":"outcome","year":2135,"frag":"maintain","sink":true,"desc":"At least one T3 settlement must replace core industrial assets from local feedstocks over decades. Verify its power systems, tools, precision controls and critical consumables through actual replacement cycles.","r":22},
   {"id":"T5","name":"T5 Civilization","layer":"outcome","year":2180,"frag":"maintain","sink":true,"desc":"Audit the remaining dependencies on Earth across medicine, life support, industry, knowledge and population. This scenario requires three generations of evidence, which may begin before T4. The date alone cannot establish independence.","r":24}
-];
+],
 
-const LINKS = [
+LINKS: [
   {"source":"LOGIC","target":"LAUNCH","type":"s","conf":"high","label":"tonnage gate"},
   {"source":"LOGIC","target":"RIGHTS","type":"s","conf":"high","label":"rights first"},
   {"source":"LOGIC","target":"FISCAL","type":"s","conf":"high","label":"closure accounts"},
@@ -175,9 +176,9 @@ const LINKS = [
   {"source":"MACHINE","target":"MARST3","type":"s","conf":"high","label":"local repairs"},
   {"source":"MACHINE","target":"FREET3","type":"s","conf":"high","label":"local repairs"},
   {"source":"MARST3","target":"CORRIDOR","type":"f","conf":"low","label":"trade rules"}
-];
+],
 
-const SHADOW = [
+SHADOW: [
   {"source":"LAUNCH","target":"MOONT2","label":"transport theater"},
   {"source":"MARKET","target":"FISCAL","label":"single customer"},
   {"source":"ADMIN","target":"CHARTER","label":"company town"},
@@ -185,19 +186,19 @@ const SHADOW = [
   {"source":"MACHINE","target":"T4","label":"3D-printing myth"},
   {"source":"CORRIDOR","target":"T5","label":"chokepoint monopoly"},
   {"source":"ELECT","target":"T4","label":"Earth-only controls"}
-];
+],
 
-const PILLARS = [
+PILLARS: [
   {"id":"P-TRANS","name":"Transport corridor","sub":"Getting tonnage there reliably","nodes":["LAUNCH","STAND","DEPOT","LUNARPORT","MARSEDL"]},
   {"id":"P-IND","name":"Industry and machine ecology","sub":"Making, fixing and replacing things locally","nodes":["POWER","ISRU","ROBOT","BUILD","MACHINE","WEAR","ELECT"]},
   {"id":"P-LIFE","name":"Life support and medicine","sub":"Keeping people and ecosystems alive without resupply","nodes":["ECLSS","FOOD","MICROBE","RAD","GRAV","MED","PHARMA"]},
   {"id":"P-ECON","name":"Economy and law","sub":"Paying for it and governing it","nodes":["MARKET","FISCAL","CAPITAL","RIGHTS","ADMIN","CHARTER","CORRIDOR"]},
   {"id":"P-TIER","name":"Settlement tiers","sub":"The closure test and the tiers it gates","nodes":["LOGIC","MOONT2","MARST2","AGHAB","LUNART3","MARST3","FREET3","T4","T5"]}
-];
+],
 
-const RISK = [];
+RISK: [],
 
-const TREE = {
+TREE: {
   "LAUNCH": [
     [
       "Routine delivered tonnage",
@@ -776,4 +777,5 @@ const TREE = {
       ]
     ]
   ]
-};
+}
+});

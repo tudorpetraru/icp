@@ -1,5 +1,6 @@
-// Shared by the dependency map and its goal tree. Years belong to this scenario.
-const MAP = {
+// Shared across all three views. Years belong to this scenario.
+registerPlan({
+MAP: {
   "file": "icp_goal_tree.html",
   "title": "ICP Goal Tree",
   "rev": "Decomposition of Rev E · 39 goals",
@@ -24,9 +25,9 @@ const MAP = {
   ],
   "revision": "E",
   "summary": "Assume aligned ASI in 2027. Which capabilities accelerate progress, and what still takes time?"
-};
+},
 
-const LAYERS = {
+LAYERS: {
   "given": {
     "name": "Premise (ASI)",
     "color": "#e94560"
@@ -67,9 +68,9 @@ const LAYERS = {
     "name": "Existential security",
     "color": "#e0322f"
   }
-};
+},
 
-const NODES = [
+NODES: [
   {"id":"COMP","name":"Compute Substrate","layer":"infra","year":2025,"frag":"maintain","sink":false,"desc":"Chips, advanced packaging, memory, power and cooling support the entire scenario. Later improvements can expand capacity. The 2025 baseline uses conventional infrastructure.","r":18},
   {"id":"ASI","name":"Aligned ASI","layer":"given","year":2027,"frag":"maintain","sink":false,"desc":"Assume aligned superintelligence in 2027 for this scenario. Continued independent evaluation and oversight matter as capabilities change. Faster design still leaves testing, construction and political decisions to resolve.","r":26},
   {"id":"SC","name":"RT Superconductivity","layer":"hub","year":2028,"frag":"solve","sink":false,"desc":"Look for a reproducible material at room temperature and ambient pressure. Useful cables and magnets also need high current capacity, field tolerance and economical fabrication. Fusion research can proceed with cooled magnets.","r":20},
@@ -109,9 +110,9 @@ const NODES = [
   {"id":"RWLD","name":"Rewilding & De-extinction","layer":"planet","year":2045,"frag":"maintain","sink":false,"desc":"Restore habitats and reconnect populations of native species. Proposals to introduce proxies for extinct species require separate ecological and welfare reviews.","r":15},
   {"id":"MENT","name":"Mental Health & Meaning","layer":"human","year":2045,"frag":"maintain","sink":true,"desc":"Track access to effective care, social connection and a sense of agency. Material security can ease stress while leaving other sources of distress and isolation unresolved.","r":20},
   {"id":"DEMO","name":"Demographic Transition","layer":"human","year":2048,"frag":"maintain","sink":false,"desc":"Follow regional changes in fertility, lifespan, migration and the age structure. Adapt care, housing and pensions while respecting individual choices.","r":16}
-];
+],
 
-const LINKS = [
+LINKS: [
   {"source":"COMP","target":"ASI","type":"s","conf":"high","label":"substrate"},
   {"source":"COMP","target":"SETI","type":"w","conf":"high","label":"survey analysis"},
   {"source":"FUS","target":"COMP","type":"f","conf":"low","label":"power for future fabs"},
@@ -210,9 +211,9 @@ const LINKS = [
   {"source":"PHYS","target":"WORK","type":"f","conf":"low","label":"discovery meaning"},
   {"source":"TRANS","target":"GOV","type":"f","conf":"low","label":"expanded moral circle"},
   {"source":"PEACE","target":"GOV","type":"w","conf":"high","label":"diplomatic cooperation"}
-];
+],
 
-const SHADOW = [
+SHADOW: [
   {"source":"FUS","target":"PEACE","label":"weaponizable energy density"},
   {"source":"APM","target":"PEACE","label":"molecular weapons / proliferation"},
   {"source":"PROP","target":"PEACE","label":"torch = kinetic weapon"},
@@ -224,9 +225,9 @@ const SHADOW = [
   {"source":"NEU","target":"EPIST","label":"cognitive surveillance"},
   {"source":"MED","target":"PAND","label":"gain-of-function dual use"},
   {"source":"DMIND","target":"MENT","label":"risk of suffering minds"}
-];
+],
 
-const PILLARS = [
+PILLARS: [
   {"id":"P-FOUND","name":"Foundations","sub":"The premise and the hubs everything else draws on","nodes":["COMP","ASI","SC","FUS","GRID","ROB","APM","NEU"]},
   {"id":"P-COORD","name":"Coordination","sub":"Institutions for collective decisions and public accountability","nodes":["GOV","EPIST","DMIND"]},
   {"id":"P-HUMAN","name":"Human flourishing","sub":"Health, learning, livelihood and purpose","nodes":["EDU","MED","LON","POV","WORK","MENT","DEMO"]},
@@ -234,11 +235,11 @@ const PILLARS = [
   {"id":"P-EXIST","name":"Existential security","sub":"Not losing everything at once","nodes":["PEACE","PAND","PDEF","BACK"]},
   {"id":"P-SPACE","name":"Expansion","sub":"From orbit to the outer system","nodes":["ORB","PROP","LUNA","BELT","MARS","HAB","OUTER"]},
   {"id":"P-FRONT","name":"Frontier knowledge","sub":"Questions whose answers recalibrate the rest","nodes":["CONS","SETI","PHYS","TRANS"]}
-];
+],
 
-const RISK = [];
+RISK: [],
 
-const TREE = {
+TREE: {
   "COMP": [
     [
       "Diversify leading-edge fabs",
@@ -1421,4 +1422,5 @@ const TREE = {
       ]
     ]
   ]
-};
+}
+});

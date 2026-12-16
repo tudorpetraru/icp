@@ -22,7 +22,8 @@ nav .brand {display:flex;align-items:center;gap:7px;letter-spacing:.04em;font-we
 nav .tab {padding:14px 0 11px;border-bottom:3px solid transparent}
 nav [aria-current=page]{border-color:var(--ink);color:var(--ink);font-weight:700}
 nav select {display:none}
-nav .button {margin-left:auto}
+nav #treeLink {margin-left:auto}
+@media (max-width:1160px) {nav #workLink span{display:none}}
 .button.primary {background:var(--ink);color:white;border-color:var(--ink);font-weight:500}
 .button.primary:hover {background:#354256}
 .intro {padding:14px 20px;justify-content:space-between;gap:16px}
@@ -103,8 +104,8 @@ dialog p,dialog li {margin:10px 0}
 dialog h3 {font-size:12px;margin:20px 0 8px}
 dialog ul {padding-left:20px}
 @media(min-width:1500px) {#sidebar{padding:20px} #layers button{min-height:34px}}
-@media(max-width:1060px) {nav {gap:13px;padding:0 12px;font-size:12px}.intro{padding:12px}.intro p{font-size:12px}}
-@media(max-width:940px) {
+@media(max-width:1100px) {nav {gap:13px;padding:0 12px;font-size:12px}.intro{padding:12px}.intro p{font-size:12px}}
+@media(max-width:995px) {
   nav .tab {display:none}
   nav select {display:block;min-width:0;max-width:45vw;font-size:13px}
   nav {padding:6px 12px;gap:7px}
@@ -130,3 +131,10 @@ dialog ul {padding-left:20px}
   .totals {gap:2px}
 }
 @media(max-height:520px) {.intro p,footer{display:none}.intro{flex-direction:row;align-items:center}.intro h1{font-size:16px}#tools{max-width:58%}}
+
+@media(max-width:540px) {
+  nav{padding-inline:8px;gap:5px}
+  nav select{flex:1;width:5em;padding-inline:4px}
+  nav #guidebtn {padding:5px}
+}
+@media(max-width:374px) {nav .brand {display:none}}

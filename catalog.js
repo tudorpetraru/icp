@@ -1,4 +1,4 @@
-// Stable addresses for both views of each topic.
+// Stable addresses for the individual maps and trees.
 const MAPS = [
   {
     "key": "icp",
@@ -44,3 +44,19 @@ const RELATED = [
   ['space.MED','longevity.PREV'], ['agi.ENTRY','asi.JUNIOR'], ['agi.UBI','asi.DIVIDEND'],
   ['agi.TREATY','asi.DEAL'], ['agi.SAFETY','asi.SAFETYCASE'], ['agi.VERIFY','asi.VERIFY']
 ];
+
+// Classic scripts also work when the pages are opened directly from disk.
+// Namespacing matters because different scenarios reuse goal IDs such as ASI.
+const PLANS = new Map();
+function registerPlan(plan) {
+  const key = plan.MAP.key;
+  if (PLANS.has(key)) throw new Error('Duplicate scenario ' + key);
+  PLANS.set(key, plan);
+}
+function singlePlan() {
+  if (PLANS.size !== 1) throw new Error('Expected one scenario');
+  return PLANS.values().next().value;
+}
+function workURL(key, id) {
+  return 'work-breakdown.html#' + key + (id ? '.' + encodeURIComponent(id) : '');
+}

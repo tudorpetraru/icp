@@ -2,7 +2,7 @@
 
 The plan explores five questions through paired views. A **dependency map** shows what a milestone relies on and what it could enable. Its **goal tree** breaks the same milestone into sub-goals, completion tests and actions.
 
-Open [the guide](./guide.html) or choose a starting point below. All ten pages work directly from the project folder in a browser with JavaScript enabled.
+Open [the guide](./guide.html) or choose a starting point below. All eleven views work directly from the project folder in a browser with JavaScript enabled.
 
 | Question | Dependency map | Goal tree |
 | --- | --- | --- |
@@ -11,6 +11,10 @@ Open [the guide](./guide.html) or choose a starting point below. All ten pages w
 | Which signals should prompt a policy change? | [AGI transition](./agi_transition_map.html) | [Policy goals](./icp_goal_tree_agi_transition.html) |
 | Who controls advanced AI under different scenarios? | [Superintelligence pathways](./superintelligence_pathways_map.html) | [Control and governance goals](./icp_goal_tree_superintelligence.html) |
 | What would it take to keep gaining healthy years? | [Longevity](./longevity_immortality_blueprint.html) | [Longevity goals](./icp_goal_tree_longevity.html) |
+
+## Work breakdown
+
+[Explore all milestones](./work-breakdown.html) or open the work breakdown from a map or tree. Select a diamond to inspect actions, work packages, completion tests and direct links. Drag nodes to rearrange the network. The layout carries no schedule or duration information. The Show menu expands the network through packages or individual actions.
 
 ## Why use a dependency map?
 
@@ -41,6 +45,6 @@ Search the tree, use **Previous** and **Next** to step through matches, or filte
 
 ## Maintain the project
 
-Each file in `data/` supplies both views of one topic. `catalog.js` lists the pages and cross-topic references. The shared renderers are `diagram.js` and `goal-tree.js`, with corresponding stylesheets. The project includes D3 locally in `vendor/`.
+Each file in `data/` supplies all three views of one topic. `catalog.js` lists the pages and cross-topic references. The shared renderers are `diagram.js` and `goal-tree.js`, with corresponding stylesheets. The project includes D3 locally in `vendor/`.
 
 Run `node tests/validate.cjs` to check page bindings, goal IDs, dates, graph connectivity, forward dependency cycles and action structure. Feedback links are checked separately from forward dependencies. For an interaction check, follow a map node into its tree, filter actions and return to the same node.

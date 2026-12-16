@@ -1,5 +1,6 @@
-// Shared by the dependency map and its goal tree. Years belong to this scenario.
-const MAP = {
+// Shared across all three views. Years belong to this scenario.
+registerPlan({
+MAP: {
   "file": "icp_goal_tree_longevity.html",
   "title": "Longevity Goal Tree",
   "rev": "Decomposition of the Longevity Blueprint (Rev C) · 60 goals",
@@ -25,9 +26,9 @@ const MAP = {
   ],
   "revision": "C",
   "summary": "What would it take to extend healthy life indefinitely? The time axis expands the early decades."
-};
+},
 
-const LAYERS = {
+LAYERS: {
   "premise": {
     "name": "Premise / continuity target",
     "color": "#e94560"
@@ -68,9 +69,9 @@ const LAYERS = {
     "name": "Survival states",
     "color": "#e0322f"
   }
-};
+},
 
-const NODES = [
+NODES: [
   {"id":"TARGET","name":"Open-Ended Survival Target","layer":"premise","year":2026,"frag":"solve","sink":false,"desc":"Can people keep their health and independence as they age? Track expected years in good health, functional ability and all-cause mortality in a defined population. Survival alone misses disability and treatment burden.","evidence":"definition","r":24},
   {"id":"IDENTITY","name":"Personal Continuity Contract","layer":"premise","year":2026,"frag":"maintain","sink":true,"desc":"Specify what must survive: the original living brain, a gradual hybrid transition, or an informational successor. A clone and a software copy are not silently counted as the same person.","evidence":"definition","r":19},
   {"id":"BASE","name":"Longitudinal Personal Baseline","layer":"measure","year":2026,"frag":"maintain","sink":false,"desc":"Start with clinical history, function and established risk measures. Research cohorts can test whether repeat imaging or molecular profiles add enough predictive value to justify their cost and harms.","evidence":"deployed-partial","r":16,"source":["Aging biomarker validation","https://pubmed.ncbi.nlm.nih.gov/38355974/"]},
@@ -131,9 +132,9 @@ const NODES = [
   {"id":"OPENBIO","name":"Open-Ended Biological Life","layer":"outcome","year":2110,"frag":"maintain","sink":true,"desc":"The same living person would retain function through recurring repair. Track all-cause risk over a stated horizon, including failures of care. Finite follow-up cannot establish indefinite survival.","evidence":"scenario","r":23},
   {"id":"SUBCONT","name":"Substrate-Independent Continuity","layer":"outcome","year":2160,"frag":"maintain","sink":true,"desc":"This scenario requires a defensible criterion for continued personal identity after a change of substrate. Passing behavioural tests alone leaves that question unresolved.","evidence":"identity-conditional","r":22},
   {"id":"IMMORT","name":"Operational Immortality","layer":"outcome","year":2200,"frag":"maintain","sink":true,"desc":"This limit case combines continuity and a very small residual risk. If the annual probability of death stays at 0.1%, the chance of surviving 1,000 years is about 37% (0.999 raised to 1,000). Even that small risk compounds.","evidence":"limit-state","r":27}
-];
+],
 
-const LINKS = [
+LINKS: [
   {"source":"TARGET","target":"BASE","type":"s","conf":"high","label":"defines what to measure"},
   {"source":"TARGET","target":"PREV","type":"s","conf":"high","label":"buys runway"},
   {"source":"TARGET","target":"REG","type":"w","conf":"high","label":"frames proposed claims"},
@@ -235,9 +236,9 @@ const LINKS = [
   {"source":"ENDPOINT","target":"LEV","type":"s","conf":"high","label":"defines healthy years"},
   {"source":"TRIALS","target":"LEV","type":"s","conf":"high","label":"tests net benefit"},
   {"source":"NEUROD","target":"ORIGBRAIN","type":"s","conf":"low","label":"protects learned function"}
-];
+],
 
-const SHADOW = [
+SHADOW: [
   {"source":"EPIGEN","target":"CANCER","label":"loss of cell identity / tumor risk"},
   {"source":"IMMUNE","target":"PATH","label":"autoimmunity / immune escape"},
   {"source":"CONTROL","target":"CANCER","label":"selection pressure from repeated therapy"},
@@ -248,9 +249,9 @@ const SHADOW = [
   {"source":"REPROCLONE","target":"ACCESS","label":"a person is not spare-parts inventory"},
   {"source":"SENSOR","target":"BIOSEC","label":"medical attack surface"},
   {"source":"MODBODY","target":"INSTIT","label":"vendor lock-in / abandonment"}
-];
+],
 
-const PILLARS = [
+PILLARS: [
   {"id":"P-MEAS","name":"Measure and predict","sub":"Knowing what is failing and whether repair works","nodes":["TARGET","IDENTITY","BASE","ENDPOINT","DETECT","TWIN","CONTROL"]},
   {"id":"P-BIO","name":"Repair aging biology","sub":"Damage clearance, renewal and reprogramming","nodes":["PREV","SENO","PROT","MITO","ECM","STEM","EPIGEN","NANO","STACK"]},
   {"id":"P-DEF","name":"Suppress lethal disease","sub":"The killers that rise with age","nodes":["IMMUNE","CANCER","VASC","NEUROD","PATH"]},
@@ -258,13 +259,13 @@ const PILLARS = [
   {"id":"P-MIND","name":"Brain and digital continuity","sub":"Protecting the original brain, and the digital branches","nodes":["BRAINBASE","NEUROREPAIR","MEMPROS","CONNSAMP","PRESERVE","ORIGBRAIN","LIFEREC","BEHTWIN","BRAINMODEL","MOLSCAN","EMU","GRADUAL","COPY"]},
   {"id":"P-INST","name":"Institutions","sub":"Regulation, trials, safety, access and rights","nodes":["REG","TRIALS","BIOSEC","ACCESS","NEURORIGHTS","INSTIT"]},
   {"id":"P-OUT","name":"Survival states","sub":"From bridge survival to operational immortality","nodes":["BRIDGE","LEV","NEGSEN","OPENBIO","SUBCONT","IMMORT"]}
-];
+],
 
-const RISK = [
+RISK: [
   "REPROCLONE"
-];
+],
 
-const TREE = {
+TREE: {
   "TARGET": [
     [
       "Define the target quantitatively",
@@ -915,4 +916,5 @@ const TREE = {
       ]
     ]
   ]
-};
+}
+});

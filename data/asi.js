@@ -1,5 +1,6 @@
-// Shared by the dependency map and its goal tree. Years belong to this scenario.
-const MAP = {
+// Shared across all three views. Years belong to this scenario.
+registerPlan({
+MAP: {
   "file": "icp_goal_tree_superintelligence.html",
   "title": "Superintelligence Goal Tree",
   "rev": "Decomposition of the Superintelligence Pathways Map · 46 goals",
@@ -27,9 +28,9 @@ const MAP = {
   ],
   "revision": "B",
   "summary": "Who controls advanced AI? Compare three scenarios and both endings of AI 2027."
-};
+},
 
-const LAYERS = {
+LAYERS: {
   "premise": {
     "name": "Scenario assumptions",
     "color": "#e94560"
@@ -66,9 +67,9 @@ const LAYERS = {
     "name": "End states",
     "color": "#2a9d8f"
   }
-};
+},
 
-const NODES = [
+NODES: [
   {"id":"FRAME","name":"Scenario Scrutiny","layer":"premise","year":2024,"frag":"maintain","desc":"Compare the assumptions behind the three scenarios. Which observations would support each one, and which would count against it?","sink":false,"r":24},
   {"id":"UNCERT","name":"Timeline Uncertainty","layer":"premise","year":2024,"frag":"maintain","desc":"AI 2027 models rapid progress during 2027. Situational Awareness explores a buildout through about 2030. AI 2040 proposes a deliberate delay until 2040. These dates reflect different assumptions and policy choices.","sink":false,"r":20},
   {"id":"OOMS","name":"Scaling Assumptions","layer":"premise","year":2024,"frag":"maintain","desc":"Situational Awareness estimates gains in orders of magnitude. The argument combines more compute, more efficient algorithms and better use of existing model abilities. Test each contribution separately.","sink":false,"r":21},
@@ -115,9 +116,9 @@ const NODES = [
   {"id":"DEMLEAD","name":"Democratic Strategic Lead","layer":"outcome","year":2030,"frag":"maintain","desc":"The coalition aims to gain enough time to establish oversight and international rules. A key risk is that temporary emergency powers become permanent.","sink":true,"r":21},
   {"id":"COOPCONTROL","name":"Cooperative Human Control","layer":"outcome","year":2040,"frag":"maintain","desc":"The verified-deal route preserves multiple centers of power, human vetoes, and reversibility through the period of top-human systems.","sink":true,"r":22},
   {"id":"HANDOFF","name":"Deliberate AI Handoff","layer":"outcome","year":2040,"frag":"solve","desc":"Plan A proposes delegating the next stage of AI development in 2040, conditional on adequate evidence of alignment and a decision by human institutions. The handoff could be deferred if either condition fails.","sink":true,"r":24}
-];
+],
 
-const LINKS = [
+LINKS: [
   {"source":"FRAME","target":"UNCERT","type":"s","conf":"high","label":"dates are scenarios"},
   {"source":"FRAME","target":"OOMS","type":"w","conf":"high","label":"scaling assumptions"},
   {"source":"OOMS","target":"AGENTS","type":"w","conf":"high","label":"capability gains"},
@@ -192,9 +193,9 @@ const LINKS = [
   {"source":"DIVIDEND","target":"COOPCONTROL","type":"w","conf":"low","label":"political support"},
   {"source":"COOPCONTROL","target":"HANDOFF","type":"s","conf":"high","label":"collective decision"},
   {"source":"ASI","target":"TAKEOVER","type":"w","conf":"high","label":"rapid escalation"}
-];
+],
 
-const SHADOW = [
+SHADOW: [
   {"source":"RNDMULT","target":"EXPLOSION","label":"speed outruns oversight"},
   {"source":"PROJECT","target":"TRILLION","label":"compute centralization"},
   {"source":"LOCKDOWN","target":"PROJECT","label":"secrecy and groupthink"},
@@ -207,9 +208,9 @@ const SHADOW = [
   {"source":"TRANSP","target":"DIFFUSE","label":"dangerous insight diffusion"},
   {"source":"EXPERTPAUSE","target":"HANDOFF","label":"premature deference"},
   {"source":"DIVIDEND","target":"COOPCONTROL","label":"income without voice"}
-];
+],
 
-const PILLARS = [
+PILLARS: [
   {"id":"P-CAP","name":"Assumptions and capabilities","sub":"What drives capability and how fast","nodes":["FRAME","UNCERT","OOMS","AGENTS","CODING","RNDMULT","RELIABLE","AUTORD","EXPLOSION","ASI"]},
   {"id":"P-COMP","name":"Compute and industry","sub":"Chips, clusters, power and accounting","nodes":["CHIPS","CLUSTER","POWER","TRILLION","DECLARE","VERIFY"]},
   {"id":"P-SEC","name":"Security","sub":"Theft, misuse and military use","nodes":["THEFT","LOCKDOWN","CYBERBIO","MIL","NONPROLIF"]},
@@ -217,18 +218,18 @@ const PILLARS = [
   {"id":"P-ECON","name":"Labour and growth","sub":"Work, growth and distribution","nodes":["JUNIOR","COGSUB","GROWTH","ROBOTS","DIVIDEND"]},
   {"id":"P-PATH","name":"Government and pathways","sub":"The control branch point and its routes","nodes":["WAKEUP","TRANSACT","BRANCH","RACE","PROJECT","DEAL","PAUSE","TRANSP","DIFFUSE","EXPERTPAUSE"]},
   {"id":"P-END","name":"End states","sub":"Where each route lands","nodes":["TAKEOVER","SLOWDOWN","DEMLEAD","COOPCONTROL","HANDOFF"]}
-];
+],
 
-const RISK = [
+RISK: [
   "THEFT",
   "CYBERBIO",
   "DECEPTION",
   "JUNIOR",
   "TAKEOVER",
   "EXPLOSION"
-];
+],
 
-const TREE = {
+TREE: {
   "FRAME": [
     [
       "Inspect causal sequences",
@@ -718,4 +719,5 @@ const TREE = {
       ]
     ]
   ]
-};
+}
+});

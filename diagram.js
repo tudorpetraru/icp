@@ -1,3 +1,4 @@
+const {MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK} = singlePlan();
 /* Each page provides read-only scenario data shared with its goal tree. */
 (() => {
   'use strict';
@@ -26,6 +27,7 @@
     ${MAPS.map(m=>`<a class="tab" href="${m.diagram}" ${m.key===MAP.key?'aria-current="page"':''}>${m.name}</a>`).join('')}
     <select aria-label="Choose a map">${MAPS.map(m=>`<option value="${m.diagram}" ${m.key===MAP.key?'selected':''}>${m.name}</option>`).join('')}</select>
     <a class="button primary" id="treeLink" href="${MAP.file}">Goal tree ↗</a>
+    <a class="button" id="workLink" href="${workURL(MAP.key)}" aria-label="Work breakdown">Work<span> breakdown</span> ↗</a>
     <button id="guidebtn" aria-haspopup="dialog">Guide</button>`;
   $('sitepages').querySelector('select').onchange = e=>location.assign(e.target.value);
   $('guidebtn').onclick = ()=>$('guide').showModal();
@@ -345,6 +347,7 @@
     side.innerHTML=selected?details(selected,trace):legend();
     side.scrollTop=keepScroll?top:0;
     $('layerbtn').setAttribute('aria-expanded',!side.hidden&&!selected);
+    $('workLink').href=workURL(MAP.key,selected?.id);
     $('treeLink').href=MAP.file+(selected?'#'+selected.id:'');
     $('stats').textContent=nodes.filter(visible).length+' nodes · '+LINKS.filter(edgeVisible).length+' links'+
       (risks?' · '+SHADOW.filter(edgeVisible).length+' risks':'');

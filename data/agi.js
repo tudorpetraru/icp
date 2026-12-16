@@ -1,5 +1,6 @@
-// Shared by the dependency map and its goal tree. Years belong to this scenario.
-const MAP = {
+// Shared across all three views. Years belong to this scenario.
+registerPlan({
+MAP: {
   "file": "icp_goal_tree_agi_transition.html",
   "title": "AGI Transition Goal Tree",
   "rev": "AGI Transition Policy Map · Rev B · 39 goals",
@@ -25,9 +26,9 @@ const MAP = {
   ],
   "revision": "B",
   "summary": "Which policies help across scenarios, and what evidence should change the response?"
-};
+},
 
-const LAYERS = {
+LAYERS: {
   "premise": {
     "name": "Decision frame",
     "color": "#e94560"
@@ -68,9 +69,9 @@ const LAYERS = {
     "name": "Transition regimes",
     "color": "#2a9d8f"
   }
-};
+},
 
-const NODES = [
+NODES: [
   {"id":"FRAME","name":"Who Can Act?","layer":"premise","year":2026,"frag":"maintain","desc":"Identify who can act, who bears the cost and who benefits. Governments, firms, workers, civil society and countries with limited access to compute may prefer different responses.","sink":false,"r":24},
   {"id":"UNCERT","name":"Scenario Uncertainty","layer":"premise","year":2026,"frag":"maintain","desc":"Compare each proposal across four scenarios. Write down what evidence would justify adopting, revising or ending it.","sink":false,"r":21},
   {"id":"SOURCES","name":"Evidence Sources","layer":"premise","year":2026,"frag":"maintain","desc":"Match each claim to suitable evidence. Distinguish official statistics, independent tests and peer-reviewed studies from company statements and news reports. Record methods, dates and limitations.","sink":false,"r":17},
@@ -110,9 +111,9 @@ const NODES = [
   {"id":"LEGIT","name":"Democratic Legitimacy","layer":"institutions","year":2040,"frag":"maintain","desc":"Track consent, access to appeal and public trust across affected groups. Review both emergency decisions and distribution policies for unequal effects.","sink":true,"r":22},
   {"id":"POSTWORK","name":"Post-Work Social Contract","layer":"outcome","year":2045,"frag":"maintain","desc":"If paid work becomes less central, assess how services, income, capital ownership and civic participation can sustain living standards and agency.","sink":true,"r":20},
   {"id":"RESILIENCE","name":"Resilient Transition","layer":"outcome","year":2050,"frag":"maintain","desc":"Review welfare, agency, safety and legitimacy under each plausible combination of scenarios. Revise responses when outcomes deteriorate or the evidence changes.","sink":true,"r":24}
-];
+],
 
-const LINKS = [
+LINKS: [
   {"source":"FRAME","target":"UNCERT","type":"w","conf":"high","label":"different incentives"},
   {"source":"FRAME","target":"GOVCAP","type":"w","conf":"high","label":"responsibilities"},
   {"source":"SOURCES","target":"CLAIMS","type":"s","conf":"high","label":"traceable evidence"},
@@ -188,9 +189,9 @@ const LINKS = [
   {"source":"RACE","target":"RESILIENCE","type":"w","conf":"high","label":"continuity"},
   {"source":"LEGIT","target":"RESILIENCE","type":"s","conf":"high","label":"consent"},
   {"source":"POSTWORK","target":"RESILIENCE","type":"w","conf":"high","label":"agency after work"}
-];
+],
 
-const SHADOW = [
+SHADOW: [
   {"source":"COMPUTE","target":"ANTITRUST","label":"oligopoly capture"},
   {"source":"EXPORT","target":"RACE","label":"self-sufficiency spiral"},
   {"source":"OPEN","target":"RACE","label":"proliferation"},
@@ -200,22 +201,22 @@ const SHADOW = [
   {"source":"EMERGENCY","target":"LEGIT","label":"authoritarian overreach"},
   {"source":"FAST","target":"LEGIT","label":"panic law"},
   {"source":"VERIFY","target":"TREATY","label":"surveillance treaty"}
-];
+],
 
-const PILLARS = [
+PILLARS: [
   {"id":"P-FRAME","name":"Decision frame and signals","sub":"Knowing what is happening before deciding","nodes":["FRAME","UNCERT","SOURCES","CLAIMS","METR","LABSEP","TRIGGERS"]},
   {"id":"P-SAFE","name":"Compute and safety","sub":"Chokepoints, evaluation and emergency controls","nodes":["COMPUTE","ENERGY","VERIFY","PUBLIC","LIABILITY","SAFETY","EMERGENCY"]},
   {"id":"P-DIST","name":"Labour and distribution","sub":"Income and services as work changes","nodes":["DISPLACE","ENTRY","BENEFITS","WAGE","OWNERSHIP","UBS","UBI"]},
   {"id":"P-INST","name":"Institutions and society","sub":"Capacity, trust, meaning and legitimacy","nodes":["GOVCAP","ANTITRUST","PROVENANCE","DEEPFAKE","CARE","MEANING","LEGIT"]},
   {"id":"P-SEC","name":"Security and geopolitics","sub":"Controls, diplomacy and treaties","nodes":["EXPORT","CHIPDIP","INTL","TREATY","OPEN"]},
   {"id":"P-REG","name":"Transition regimes","sub":"The branches and the end state","nodes":["SLOW","DIFFUSE","FAST","RACE","POSTWORK","RESILIENCE"]}
-];
+],
 
-const RISK = [
+RISK: [
   "ENTRY"
-];
+],
 
-const TREE = {
+TREE: {
   "FRAME": [
     [
       "Map the actors",
@@ -668,4 +669,5 @@ const TREE = {
       ]
     ]
   ]
-};
+}
+});

@@ -85,9 +85,9 @@ function checkGraph(nodes, links, shadows) {
 }
 
 function validate(file, entry) {
-  const extract = '\n;({MAP,LAYERS,NODES,LINKS,SHADOW,PILLARS,TREE,RISK})';
+  const extract = '\n;singlePlan()';
   const {MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK} =
-    vm.runInNewContext(read(file) + extract, {}, {filename: file, timeout: 1000});
+    vm.runInNewContext(read('catalog.js') + '\n' + read(file) + extract, {}, {filename: file, timeout: 1000});
   for (const key of ['key', 'diagram', 'file'])
     assert(text(entry[key]) && MAP[key] === entry[key], `MAP.${key} does not match catalog.js`);
   for (const key of ['title', 'heading', 'root', 'summary', 'yearLabel', 'nowLabel'])
@@ -172,3 +172,26 @@ if (Object.keys(results).length === catalog.length) {
   results.Total = Object.fromEntries(Object.keys(rows[0]).map(k => [k, rows.reduce((sum, row) => sum + row[k], 0)]));
 }
 if (Object.keys(results).length) console.table(results);
+
+// Exercise the combined view with its real script order and all scenario IDs.
+const context = vm.createContext({});
+const workPage = read('work-breakdown.html');
+for (const [, file] of workPage.matchAll(/<script defer src="([^"]+)"/g)) {
+  const script = new vm.Script(read(file), {filename:file});
+  if (file !== 'work-breakdown.js') script.runInContext(context);
+}
+const model = vm.runInContext('createWorkModel()', context);
+const total = results.Total;
+assert.equal(model.goals.length, total.goals);
+const settings = {speculative:true, related:true, feedback:true};
+const full = model.graph('all', 2, settings);
+assert.equal(full.nodes.length, total.goals+total.subgoals+total.actions);
+assert.equal(model.work.length, total.subgoals+total.actions);
+assert.equal(full.edges.length, total.links+model.work.length+vm.runInContext('RELATED.length',context));
+for (const g of model.goals) {
+  const graph=model.breakdown(g), ids=new Set(graph.nodes.map(n=>n.id));
+  assert.equal(ids.size,graph.nodes.length,g.id);
+  for (const n of [g,...g.packages,...g.actions]) assert(ids.has(n.id),n.id);
+  for (const e of graph.edges) assert(ids.has(e.source)&&ids.has(e.target),g.id);
+}
+console.log('Verified',model.goals.length,'milestones and',full.nodes.length,'work breakdown nodes.');

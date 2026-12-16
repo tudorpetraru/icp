@@ -1,3 +1,4 @@
+const {MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK} = singlePlan();
 (()=>{
 const KINDS={R:'Research',E:'Engineer / build',P:'Policy / institutions',F:'Finance / markets',M:'Measure / monitor'};
 const COLX=[0,220,458,768,1026], WIDTH=[196,214,287,233,386];
@@ -5,7 +6,7 @@ const LABEL_START=[18,13,14,12,22];
 const COLNAMES=['Vision','Pillar',MAP.colGoal,'Sub-goal','Action'];
 const RISKS=new Set(typeof RISK!=='undefined'?RISK:[]);
 document.getElementById('h1').textContent=MAP.title;document.getElementById('rev').textContent=MAP.rev;
-document.getElementById('maps').innerHTML='<a class="paired" href="'+MAP.diagram+'">← Dependency map</a>'+'<span>Goal trees</span>'+MAPS.map(m=>`<a href="${m.file}"${m.file===MAP.file?' aria-current="page"':''}>${m.name}</a>`).join('');
+document.getElementById('maps').innerHTML='<a class="paired" href="'+MAP.diagram+'">← Dependency map</a>'+'<a class="paired" id="workLink" href="'+workURL(MAP.key)+'">Work breakdown ↗</a><span>Goal trees</span>'+MAPS.map(m=>`<a href="${m.file}"${m.file===MAP.file?' aria-current="page"':''}>${m.name}</a>`).join('');
 const nodeMeta={};NODES.forEach(n=>nodeMeta[n.id]={...n,sink:!!n.sink});
 const layerColor=l=>LAYERS[l].color;const ROOTC=Object.values(LAYERS)[0].color;
 
@@ -411,6 +412,7 @@ ${connections(u,d,ro,ri)}
   while(goal&&goal.type!=='goal')goal=goal.parent;
   const mapUrl=MAP.diagram+(goal?'#'+encodeURIComponent(goal.id):'');
   document.querySelector('#maps .paired').href=mapUrl;
+  document.getElementById('workLink').href=workURL(MAP.key,goal && o.id);
   const link=goal?'<a class="maplink" href="'+mapUrl+'">View '+esc(goal.name)+' on the map →</a>':'';
   const i=matches.indexOf(o);
   const pager=matches.length?'<div id="matches"><span><b>'+(i<0?'':(i+1)+' of ')+matches.length+'</b> '+(matches.length===1?'match':'matches')+'</span>'+
