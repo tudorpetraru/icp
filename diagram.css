@@ -26,24 +26,24 @@
 @keyframes breathe { 0%,100% { opacity:.16; } 50% { opacity:.68; } }
 @media (prefers-reduced-motion:reduce) { .node .pulse { animation:none; opacity:.5; } }
 
-.node .gate-ring { display:none; pointer-events:none; }
-.stage.gate-mode .node .gate-ring { display:inline; }
-.stage.gate-mode .node.gate-starved .gate-ring {
-  stroke:var(--risk);
-  stroke-width:3;
-}
-.stage.gate-mode .node.gate-overresourced .gate-ring {
-  stroke:var(--up);
-  stroke-width:2.6;
-  stroke-dasharray:5 3;
-}
-.stage.gate-mode .node.gate-capped .gate-ring {
-  stroke:#64748b;
-  stroke-width:1.6;
-}
+.node .gate-ring,
+.node .gate-tag { display:none; pointer-events:none; }
+.stage.gate-mode .node .pulse { display:none; }
 .stage.gate-mode .node.gate-limiter .gate-ring {
-  stroke:var(--up);
-  stroke-width:3;
+  display:inline;
+  stroke:var(--risk);
+  stroke-width:3.2;
+}
+.stage.gate-mode .node.gate-limiter .gate-tag {
+  display:inline;
+  font:700 9.5px var(--font);
+  letter-spacing:.07em;
+  text-transform:uppercase;
+  fill:var(--risk);
+  paint-order:stroke;
+  stroke:var(--paper);
+  stroke-width:4px;
+  stroke-linejoin:round;
 }
 .stage.gate-mode .node .year {
   font-weight:700;

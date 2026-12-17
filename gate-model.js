@@ -24,8 +24,13 @@ const INVERSION_META = {
   overresourced: { label: 'Over-resourced upstream', cls: 'overresourced', color: '#b4570c' },
   capped: { label: 'Upstream-capped', cls: 'capped', color: '#475569' },
   risk: { label: 'Failure / risk branch', cls: 'risk', color: '#8f2438' },
+  premise: { label: 'Scenario premise', cls: 'premise', color: '#64748b' },
   normal: { label: 'Proportional', cls: 'normal', color: '#09725f' }
 };
+
+function isPremiseNode(n) {
+  return !!n && (n.layer === 'premise' || n.layer === 'given') && !n.sink;
+}
 
 function computeGateMetrics(plan, opts = {}) {
   const speculative = opts.speculative !== false;
@@ -80,12 +85,12 @@ function computeGateMetrics(plan, opts = {}) {
     const activeInSources = new Set(ins.map(l => l.source));
 
     const activeOrGroups = (v.orGroups || [])
-      .map(grp => grp.filter(m => activeInSources.has(m)))
+      .map(grp => grp.filter(m => activeInSources.has(m) && !isPremiseNode(nodeMap.get(m))))
       .filter(grp => grp.length > 0);
     const orMemberSet = new Set(activeOrGroups.flat());
 
     const andSources = uniq(
-      ins.filter(l => l.type === 's' && !orMemberSet.has(l.source)).map(l => l.source)
+      ins.filter(l => l.type === 's' && !orMemberSet.has(l.source) && !isPremiseNode(nodeMap.get(l.source))).map(l => l.source)
     );
 
     for (const u of andSources) gatingOut.get(u).add(id);
@@ -152,6 +157,7 @@ function computeGateMetrics(plan, opts = {}) {
   for (const v of nodes) {
     const id = v.id;
     const isRisk = riskSet.has(id);
+    const isPremise = isPremiseNode(v);
     const effectiveRL = eff.get(id);
     const closureDebt = v.rl - effectiveRL;
     const limiters = lim.get(id);
@@ -180,6 +186,8 @@ function computeGateMetrics(plan, opts = {}) {
     let inversion = 'normal';
     if (isRisk) {
       inversion = 'risk';
+    } else if (isPremise) {
+      inversion = 'premise';
     } else if (v.rl <= 3 && v.effort <= 1 && (v.sink || vetoReach > 0 || capsNodes.length > 0)) {
       inversion = 'starved';
     }
@@ -192,6 +200,7 @@ function computeGateMetrics(plan, opts = {}) {
       frag: v.frag,
       sink: !!v.sink,
       isRisk,
+      isPremise,
       rl: v.rl,
       effort: v.effort,
       effectiveRL,
@@ -208,7 +217,7 @@ function computeGateMetrics(plan, opts = {}) {
   // Pass 2: identify over-resourced upstreams & upstream-capped nodes
   const starvedIds = new Set([...byId.values()].filter(m => m.inversion === 'starved').map(m => m.id));
   for (const m of byId.values()) {
-    if (m.inversion === 'risk' || m.inversion === 'starved') continue;
+    if (m.inversion === 'risk' || m.inversion === 'starved' || m.inversion === 'premise') continue;
     const fReach = reachable(m.id, forwardTargetsMap, false);
     let downstreamStarved = false;
     for (const tid of fReach) {
@@ -221,7 +230,7 @@ function computeGateMetrics(plan, opts = {}) {
     }
     if (m.effort === 3 && (m.closureDebt >= 2 || downstreamStarved)) {
       m.inversion = 'overresourced';
-    } else if (m.closureDebt >= 2) {
+    } else if (m.closureDebt > 0) {
       m.inversion = 'capped';
     }
   }
@@ -240,9 +249,9 @@ function computeGateMetrics(plan, opts = {}) {
       (a.effort * 3 + a.closureDebt + a.vetoReach)
     );
 
-  const nonRisk = allMetrics.filter(m => !m.isRisk);
-  const avgRL = nonRisk.length ? Number((nonRisk.reduce((s, m) => s + m.rl, 0) / nonRisk.length).toFixed(1)) : 0;
-  const avgEffectiveRL = nonRisk.length ? Number((nonRisk.reduce((s, m) => s + m.effectiveRL, 0) / nonRisk.length).toFixed(1)) : 0;
+  const nonRiskNonPremise = allMetrics.filter(m => !m.isRisk && !m.isPremise);
+  const avgRL = nonRiskNonPremise.length ? Number((nonRiskNonPremise.reduce((s, m) => s + m.rl, 0) / nonRiskNonPremise.length).toFixed(1)) : 0;
+  const avgEffectiveRL = nonRiskNonPremise.length ? Number((nonRiskNonPremise.reduce((s, m) => s + m.effectiveRL, 0) / nonRiskNonPremise.length).toFixed(1)) : 0;
   const maintainCount = nodes.filter(n => n.frag === 'maintain').length;
 
   return {
@@ -253,7 +262,7 @@ function computeGateMetrics(plan, opts = {}) {
       total: nodes.length,
       starvedCount: starved.length,
       overresourcedCount: overresourced.length,
-      cappedCount: allMetrics.filter(m => m.closureDebt >= 2).length,
+      cappedCount: allMetrics.filter(m => m.closureDebt > 0 && !m.isRisk && !m.isPremise).length,
       avgRL,
       avgEffectiveRL,
       maintainPct: nodes.length ? Math.round((maintainCount / nodes.length) * 100) : 0

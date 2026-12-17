@@ -320,7 +320,7 @@ function renderGateCard(metric, nodeLookup, opts = {}) {
   </section>`;
 }
 
-function renderGateOverview(gateMetrics, nodeLookup) {
+function renderGateOverview(gateMetrics, nodeLookup, opts = {}) {
   if (!gateMetrics || typeof INVERSION_META === 'undefined') return '';
   const { starved, overresourced, summary } = gateMetrics;
   if (!starved.length && !overresourced.length) return '';
@@ -354,10 +354,15 @@ function renderGateOverview(gateMetrics, nodeLookup) {
     </button>`;
   }).join('');
 
+  const toggleBtn = opts.showToggle
+    ? `<button type="button" class="gate-lens-btn" data-command="toggle-gate" aria-pressed="${Boolean(opts.gateMode)}">${opts.gateMode ? 'Exit Weakest-gate lens' : 'Show on map (Weakest-gate lens) →'}</button>`
+    : '';
+
   return `<section class="insp-section">
     <h3>Weakest gates &amp; inversion</h3>
-    <p class="note">Avg RL ${summary.avgRL} → Effective RL ${summary.avgEffectiveRL} · ${summary.maintainPct}% maintained</p>
-    ${starvedHtml ? `<div class="list-group">Starved veto gates · ${starved.length}</div><div>${starvedHtml}</div>` : ''}
-    ${overHtml ? `<div class="list-group">Over-resourced upstreams · ${overresourced.length}</div><div>${overHtml}</div>` : ''}
+    <p class="note">Shows where heavy 2026 funding (amber) runs into starved bottlenecks (crimson). Avg RL ${summary.avgRL} → Effective ${summary.avgEffectiveRL} · ${summary.maintainPct}% maintained.</p>
+    ${toggleBtn}
+    ${starvedHtml ? `<div class="list-group">Starved bottlenecks · ${starved.length}</div><div>${starvedHtml}</div>` : ''}
+    ${overHtml ? `<div class="list-group">Heavily funded upstreams · ${overresourced.length}</div><div>${overHtml}</div>` : ''}
   </section>`;
 }

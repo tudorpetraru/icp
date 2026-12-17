@@ -939,6 +939,7 @@ main.workspace {
 .gate-card.overresourced { border-left-color:var(--up); }
 .gate-card.capped { border-left-color:#475569; }
 .gate-card.risk { border-left-color:#8f2438; }
+.gate-card.premise { border-left-color:#64748b; }
 .gate-card.normal { border-left-color:var(--now); }
 
 .gate-head {
@@ -967,6 +968,7 @@ main.workspace {
 .gate-badge.overresourced { color:var(--up); background:#faeee2; }
 .gate-badge.capped { color:#475569; background:#eceff3; }
 .gate-badge.risk { color:#8f2438; background:#f7e4e8; }
+.gate-badge.premise { color:#475569; background:#eceff3; }
 .gate-badge.normal { color:var(--now); background:#e4f2ef; }
 
 .gate-grid {
@@ -1030,6 +1032,76 @@ main.workspace {
   line-height:1.35;
 }
 .gate-foot b { color:var(--ink); font-weight:600; }
+
+.gate-lens-btn {
+  width:100%;
+  font-size:12px;
+  font-weight:600;
+  color:var(--ink);
+  background:var(--paper);
+}
+.gate-lens-btn:hover {
+  border-color:var(--down);
+  color:var(--down);
+}
+.gate-lens-btn[aria-pressed="true"] {
+  background:var(--ink);
+  border-color:var(--ink);
+  color:#ffffff;
+}
+
+.gate-banner {
+  position:absolute;
+  top:12px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:3;
+  width:min(680px, calc(100% - 24px));
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  padding:8px 12px;
+  background:rgba(252,251,247,.96);
+  backdrop-filter:blur(4px);
+  border:1px solid var(--rule);
+  border-radius:8px;
+  box-shadow:0 4px 16px rgba(25,32,44,.08);
+}
+.gate-banner-top {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.gate-banner-keys {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  font-size:12px;
+  font-weight:600;
+  color:var(--ink);
+}
+.gate-key-item {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+.gate-banner-help {
+  font-size:11.5px;
+  color:var(--dim);
+  line-height:1.38;
+}
+.gate-banner-help b { color:var(--ink); font-weight:600; }
+.gate-banner-close {
+  min-height:24px;
+  padding:2px 8px;
+  font-size:11.5px;
+  font-weight:600;
+  color:var(--dim);
+  background:var(--paper);
+}
 
 /* Unified footer */
 footer {

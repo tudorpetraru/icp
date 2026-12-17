@@ -152,6 +152,7 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
       .attr('stroke-width', 2.6).attr('fill', c).attr('fill-opacity', .16);
     sel.append('circle').attr('class', 'gate-ring').attr('r', n.radius + 7).attr('fill', 'none');
     sel.append('circle').attr('class', 'focus').attr('r', n.radius + 9).attr('fill', 'none');
+    sel.append('text').attr('class', 'gate-tag').attr('text-anchor', 'middle').attr('y', -(n.radius + 12)).text('WEAKEST GATE');
     sel.append('text').attr('class', 'year').attr('text-anchor', 'middle').attr('dy', '.35em').text(n.year);
     const label = sel.append('text').attr('class', 'label').attr('text-anchor', 'middle');
     const words = n.name.split(' ').flatMap(w => w.length > 17 ? w.split(/(?<=-)/) : [w]), lines = [];
@@ -198,6 +199,20 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
     starterBar.hidden = true;
   }
 
+  const gateBanner = document.createElement('div');
+  gateBanner.className = 'gate-banner';
+  gateBanner.setAttribute('role', 'region');
+  gateBanner.setAttribute('aria-label', 'Weakest-gate lens key');
+  gateBanner.hidden = true;
+  chart.appendChild(gateBanner);
+  gateBanner.addEventListener('click', e => {
+    e.stopPropagation();
+    if (e.target.closest('.gate-banner-close')) {
+      gateMode = false;
+      refresh(true);
+    }
+  });
+
   function applyStarter(item) {
     if (!item) return;
     if (item.id && node(item.id)) {
@@ -241,6 +256,14 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
       for (const e of [...LINKS.filter(l => l.type === 'f'), ...(risks ? SHADOW : [])])
         if (edgeActive(e) && related(e, focus)) sideNodes.add(e.source === focus.id ? e.target : e.source);
     }
+    const gateVisual = {
+      starved:       { fill: '#b31e33', opacity: 0.24, stroke: '#b31e33', width: 3.2 },
+      overresourced: { fill: '#c96a1e', opacity: 0.20, stroke: '#c96a1e', width: 3.0 },
+      capped:        { fill: '#475569', opacity: 0.14, stroke: '#475569', width: 2.4 },
+      risk:          { fill: '#8f2438', opacity: 0.10, stroke: '#8f2438', width: 1.8 },
+      premise:       { fill: '#94a3b8', opacity: 0.08, stroke: '#94a3b8', width: 1.6 },
+      normal:        { fill: '#94a3b8', opacity: 0.08, stroke: '#94a3b8', width: 1.6 }
+    };
     chart.classList.toggle('gate-mode', gateMode);
     dot.style('display', n => nodeShown(n) ? null : 'none')
       .classed('chosen', n => focus === n)
@@ -248,7 +271,7 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
       .classed('gate-starved', n => gateMode && gateMetrics.byId.get(n.id)?.inversion === 'starved')
       .classed('gate-overresourced', n => gateMode && gateMetrics.byId.get(n.id)?.inversion === 'overresourced')
       .classed('gate-capped', n => gateMode && gateMetrics.byId.get(n.id)?.inversion === 'capped')
-      .classed('gate-limiter', n => gateMode && focusLimSet.has(n.id))
+      .classed('gate-limiter', n => gateMode && !!focus && focusLimSet.has(n.id))
       .attr('aria-pressed', n => n === selected)
       .attr('opacity', n => isLayerMuted(n) ? .22 : active(n) ? 1 : sideNodes.has(n.id) ? .7 : .16);
     dot.select('.year').text(n => {
@@ -257,7 +280,23 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
       if (!m) return n.year;
       return m.closureDebt > 0 ? `${m.rl}→${m.effectiveRL}` : `RL ${m.effectiveRL}`;
     });
-    dot.select('.disc').attr('stroke', n => up?.seen.has(n.id) ? colors.up : down?.seen.has(n.id) ? colors.down : LAYERS[n.layer].color);
+    dot.select('title').text(n => {
+      if (!gateMode) return n.name + ' · ' + n.year + '\n' + n.desc;
+      const m = gateMetrics.byId.get(n.id);
+      if (!m) return n.name;
+      const limText = m.blockingLimiters.length
+        ? ' (capped by ' + m.blockingLimiters.map(id => node(id)?.name || id).join(', ') + ')'
+        : '';
+      return `${n.name} · Local RL ${m.rl}/9, Effective RL ${m.effectiveRL}/9${limText} · 2026 resourcing: ${EFFORT_SCALE[m.effort].name} (${m.effort}/3)`;
+    });
+    dot.select('.disc')
+      .attr('fill', n => gateMode ? gateVisual[gateMetrics.byId.get(n.id)?.inversion || 'normal'].fill : LAYERS[n.layer].color)
+      .attr('fill-opacity', n => gateMode ? gateVisual[gateMetrics.byId.get(n.id)?.inversion || 'normal'].opacity : .16)
+      .attr('stroke-width', n => gateMode ? gateVisual[gateMetrics.byId.get(n.id)?.inversion || 'normal'].width : 2.6)
+      .attr('stroke', n => {
+        if (!gateMode) return up?.seen.has(n.id) ? colors.up : down?.seen.has(n.id) ? colors.down : LAYERS[n.layer].color;
+        return gateVisual[gateMetrics.byId.get(n.id)?.inversion || 'normal'].stroke;
+      });
     edge.each(function (e) {
       const path = d3.select(this), feedback = e.type === 'f', low = e.conf === 'low';
       const shown = edgeShown(e), muted = !edgeActive(e);
@@ -473,7 +512,7 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
       <h2 class="insp-title">${esc(MAP.heading)}</h2>
       <p class="insp-desc">${esc(MAP.summary)}</p>
       ${starterHtml}
-      ${renderGateOverview(gateMetrics, node)}
+      ${renderGateOverview(gateMetrics, node, { showToggle: true, gateMode })}
       <section class="insp-section">
         <h3>Milestones · ${activeNodes.length}</h3>
         <div>${groups || '<p class="note">No milestones match the active filters.</p>'}</div>
@@ -554,6 +593,19 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
     const shownNodes = nodes.filter(nodeShown);
     const activeNodes = shownNodes.filter(n => !isLayerMuted(n));
     emptyEl.hidden = shownNodes.length > 0;
+    gateBanner.hidden = !gateMode;
+    if (gateMode) {
+      const s = gateMetrics.summary;
+      gateBanner.innerHTML = `<div class="gate-banner-top">
+          <div class="gate-banner-keys">
+            <span class="gate-key-item"><span class="dot" style="--color:#b31e33"></span>Starved bottleneck (${s.starvedCount})</span>
+            <span class="gate-key-item"><span class="dot" style="--color:#c96a1e"></span>Heavily funded upstream (${s.overresourcedCount})</span>
+            <span class="gate-key-item"><span class="dot" style="--color:#475569"></span>Capped by upstream (${s.cappedCount})</span>
+          </div>
+          <button type="button" class="gate-banner-close">Exit lens ×</button>
+        </div>
+        <div class="gate-banner-help">Discs show <b>2026 Readiness (RL 1–9)</b>. <b>"6→3"</b> = locally RL 6, capped to RL 3 by a weaker prerequisite. Click any node to trace its weakest gate.</div>`;
+    }
     starterBar.hidden = !starters.length || starterDismissed || !!selected || !!query || nowOnly ||
       hidden.size > 0 || kindOn.size !== kindKeys.length || !shownNodes.length;
     const trace = paint(selected);
@@ -660,6 +712,7 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
     if (starterIdx !== undefined) { applyStarter(starters[Number(starterIdx)]); return; }
     if (go) { choose(node(go)); return; }
     if (command === 'back') { clear(); return; }
+    if (command === 'toggle-gate') { gateMode = !gateMode; refresh(true); return; }
     if (command === 'direct' || command === 'full') {
       direct = command === 'direct';
       refresh(true);

@@ -257,8 +257,8 @@ for (const entry of catalog) {
       assert(list(m.limiters) && m.limiters.every(lid => nodeIds.has(lid)), `${entry.key}.${n.id}: invalid limiters`);
     }
     const cardHtml = context.renderGateCard(gm.byId.get(gm.starved[0].id), id => plan.NODES.find(x => x.id === id));
-    const overHtml = context.renderGateOverview(gm, id => plan.NODES.find(x => x.id === id));
-    assert(cardHtml.includes('gate-card') && overHtml.includes('Starved veto gates'), `${entry.key}: gate UI helper malformed`);
+    const overHtml = context.renderGateOverview(gm, id => plan.NODES.find(x => x.id === id), { showToggle: true, gateMode: false });
+    assert(cardHtml.includes('gate-card') && overHtml.includes('Starved bottlenecks') && overHtml.includes('data-command="toggle-gate"'), `${entry.key}: gate UI helper malformed`);
   }
 }
 
