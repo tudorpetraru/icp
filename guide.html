@@ -104,6 +104,15 @@
   <p>Switch to <strong>Goal tree</strong> from the top bar at any time to keep your current scenario and selected milestone. Each pillar groups related goals. Open a goal to inspect its sub-goals, <strong>Done when</strong> tests, and actions in the right Details sidebar. Select it again to fold the branch.</p>
   <p>Search in the left Filters sidebar and use <strong>Prev</strong> or <strong>Next</strong> to move between matches. Combine <strong>Start-now only</strong> with the layer and action-type checkboxes. A filled green dot marks work that can begin under the 2026 assumptions, including preliminary research on uncertain ideas. <strong>Expand all</strong> opens all matching branches, <strong>Collapse</strong> returns to the goal level, and <strong>Fit</strong> frames the tree.</p>
 
+  <h2 id="weakest-gate">Weakest-gate &amp; Program-of-Record inversion</h2>
+  <p>Every milestone across all five maps is scored on two 2026 baselines: a generalized TRL-equivalent <strong>Readiness Level (RL 1–9)</strong>—where <strong>RL 9</strong> means closed and resilient under disruption rather than just a working component—and a <strong>2026 Resourcing score (0–3)</strong> from <em>Neglected</em> to <em>Program of Record</em>.</p>
+  <ul>
+    <li><strong>Effective Gate (AND / OR propagation):</strong> A milestone's <em>Effective RL</em> is capped by the minimum Effective RL across its mandatory strong prerequisites (<code>AND</code>), while alternative routes (<code>OR</code> groups such as Moon, Mars, or free-space T3 settlements) pass through their strongest active branch.</li>
+    <li><strong>Starved veto gates:</strong> Low-readiness, under-resourced nodes (<code>RL ≤ 3</code>, <code>Effort ≤ 1</code>) that cap downstream milestones or end-state sinks—exposed in crimson in the Overview sidebar and under the <strong>Weakest-gate lens</strong>.</li>
+    <li><strong>Over-resourced upstreams:</strong> Heavily funded <em>Program of Record</em> efforts (<code>Effort = 3</code>) whose downstream outcomes remain hard-capped by starved sibling gates—highlighting where society over-funds the fast layer while starving the actual bottleneck.</li>
+  </ul>
+  <p>Toggle <strong>Weakest-gate lens</strong> in the top toolbar (or left sidebar) on any dependency map to switch disc labels to Readiness Levels, highlight starved veto gates in crimson and over-resourced upstreams in dashed amber, and see which upstream limiter caps any selected node.</p>
+
   <h2>Challenge the plan &amp; contribute</h2>
   <div class="callout">
     <p>Every scenario here is an open, falsifiable model—meant to surface hidden bottlenecks and testable claims rather than claim authority. If you spot a missing prerequisite, an unrealistic completion test, a better primary source, or an error in what can start in 2026, open any milestone and click <strong>Challenge this node on GitHub ↗</strong> in the right-hand Details sidebar.</p>

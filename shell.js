@@ -277,3 +277,87 @@ function renderChallengeBox(info) {
     <span class="challenge-hint">Dispute a link, date, test, or suggest a source</span>
   </div>`;
 }
+
+function renderGateCard(metric, nodeLookup, opts = {}) {
+  if (!metric || typeof RL_SCALE === 'undefined') return '';
+  const meta = INVERSION_META[metric.inversion] || INVERSION_META.normal;
+  const rlInfo = RL_SCALE[metric.rl] || { name: '' };
+  const effInfo = RL_SCALE[metric.effectiveRL] || { name: '' };
+  const effortInfo = EFFORT_SCALE[metric.effort] || { name: '' };
+  const idPrefix = opts.idPrefix || '';
+
+  const limiterBtns = metric.blockingLimiters.map(lid => {
+    const ln = nodeLookup(lid);
+    if (!ln) return '';
+    return `<button type="button" class="gate-lim-btn" data-go="${shellEsc(idPrefix + lid)}">← ${shellEsc(ln.name)} <span>RL ${ln.rl}</span></button>`;
+  }).filter(Boolean).join('');
+
+  return `<section class="gate-card ${meta.cls}">
+    <div class="gate-head">
+      <span class="gate-kicker">Weakest-gate status</span>
+      <span class="gate-badge ${meta.cls}">${shellEsc(meta.label)}</span>
+    </div>
+    <div class="gate-grid">
+      <div class="gate-cell">
+        <span class="gate-lbl">Local readiness</span>
+        <strong>RL ${metric.rl}/9 · ${shellEsc(rlInfo.name)}</strong>
+      </div>
+      <div class="gate-cell">
+        <span class="gate-lbl">Effective gate</span>
+        <strong>RL ${metric.effectiveRL}/9 · ${metric.closureDebt > 0 ? `Capped −${metric.closureDebt}` : shellEsc(effInfo.name)}</strong>
+      </div>
+      <div class="gate-cell">
+        <span class="gate-lbl">2026 resourcing</span>
+        <strong>${shellEsc(effortInfo.name)} (${metric.effort}/3)</strong>
+      </div>
+      <div class="gate-cell">
+        <span class="gate-lbl">Downstream reach</span>
+        <strong>${metric.vetoReach} gated · ${metric.sinkReach} ${metric.sinkReach === 1 ? 'sink' : 'sinks'}</strong>
+      </div>
+    </div>
+    ${limiterBtns ? `<div class="gate-limiters"><span class="gate-lbl">Capped by</span><div class="gate-lim-list">${limiterBtns}</div></div>` : ''}
+    ${metric.capsNodes.length ? `<p class="gate-foot">Currently caps <b>${metric.capsNodes.length}</b> downstream ${metric.capsNodes.length === 1 ? 'milestone' : 'milestones'}.</p>` : ''}
+  </section>`;
+}
+
+function renderGateOverview(gateMetrics, nodeLookup) {
+  if (!gateMetrics || typeof INVERSION_META === 'undefined') return '';
+  const { starved, overresourced, summary } = gateMetrics;
+  if (!starved.length && !overresourced.length) return '';
+
+  const starvedHtml = starved.slice(0, 4).map(m => {
+    const n = nodeLookup(m.id);
+    if (!n) return '';
+    const sub = [
+      m.capsNodes.length ? `Caps ${m.capsNodes.length} downstream` : '',
+      m.sinkReach ? `${m.sinkReach} ${m.sinkReach === 1 ? 'sink' : 'sinks'}` : ''
+    ].filter(Boolean).join(' · ') || 'Veto gate';
+    return `<button type="button" class="item-row gate-row" data-go="${shellEsc(m.id)}">
+      <span class="dot" style="--color:${INVERSION_META.starved.color}"></span>
+      <strong>${shellEsc(n.name)}</strong>
+      <span class="year">RL ${m.effectiveRL} · E${m.effort}</span>
+      <small>${shellEsc(sub)}</small>
+    </button>`;
+  }).join('');
+
+  const overHtml = overresourced.slice(0, 3).map(m => {
+    const n = nodeLookup(m.id);
+    if (!n) return '';
+    const sub = m.closureDebt > 0
+      ? `Effective RL ${m.effectiveRL} (debt −${m.closureDebt})`
+      : 'Feeds starved downstream gates';
+    return `<button type="button" class="item-row gate-row" data-go="${shellEsc(m.id)}">
+      <span class="dot" style="--color:${INVERSION_META.overresourced.color}"></span>
+      <strong>${shellEsc(n.name)}</strong>
+      <span class="year">RL ${m.rl} · E3</span>
+      <small>${shellEsc(sub)}</small>
+    </button>`;
+  }).join('');
+
+  return `<section class="insp-section">
+    <h3>Weakest gates &amp; inversion</h3>
+    <p class="note">Avg RL ${summary.avgRL} → Effective RL ${summary.avgEffectiveRL} · ${summary.maintainPct}% maintained</p>
+    ${starvedHtml ? `<div class="list-group">Starved veto gates · ${starved.length}</div><div>${starvedHtml}</div>` : ''}
+    ${overHtml ? `<div class="list-group">Over-resourced upstreams · ${overresourced.length}</div><div>${overHtml}</div>` : ''}
+  </section>`;
+}

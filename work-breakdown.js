@@ -15,6 +15,8 @@
   const kindOn = new Set(kindKeys);
   let speculative = true, relatedOn = true, feedbackOn = false;
   let visibleNodeIds = null, visibleGoals = [], shownGoals = [];
+  const computeAllGates = () => new Map([...PLANS.entries()].map(([k, plan]) => [k, computeGateMetrics(plan, { speculative })]));
+  let gateMetricsByKey = computeAllGates();
 
   const inspector = $('inspector'), plot = $('plot'), emptyEl = $('empty');
   const filterUI = initFilterShell($('filters'), 'Find milestones, packages or actions');
@@ -67,6 +69,7 @@
     speculative = true;
     relatedOn = true;
     feedbackOn = false;
+    gateMetricsByKey = computeAllGates();
     if (goal) go(lastOverview);
     else build();
   }
@@ -217,6 +220,7 @@
       applyFilters();
     } else if (e.target.id === 'speculative') {
       speculative = e.target.checked;
+      gateMetricsByKey = computeAllGates();
       build();
     } else if (e.target.id === 'related') {
       relatedOn = e.target.checked;
@@ -319,6 +323,7 @@
       ${renderMetaPills(pills)}
       <p class="insp-desc">${esc(g.desc)}</p>
       ${g.source ? `<p class="insp-ref"><a target="_blank" rel="noopener" href="${esc(g.source[1])}">${esc(g.source[0])} ↗</a></p>` : ''}
+      ${renderGateCard(gateMetricsByKey.get(g.key)?.byId.get(g.local), lid => index.get(g.key + '.' + lid), { idPrefix: g.key + '.' })}
       ${renderChallengeBox({ scenarioKey: g.key, scenarioName: plan.MAP.heading, nodeId: g.local, nodeName: g.name, year: g.year, page: 'work-breakdown.html', hash: g.id })}
       ${renderRelSection('Direct inputs', toRows('input', () => '←'), 'up')}
       ${renderRelSection('Direct outputs', toRows('output', () => '→'), 'down')}

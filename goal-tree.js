@@ -83,6 +83,7 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
   let query = '';
   let nowOnly = false;
   let speculative = true;
+  let gateMetrics = computeGateMetrics({ NODES, LINKS, RISK }, { speculative });
   let selected = null;
   let matches = [];
   let focused = null;
@@ -485,6 +486,7 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
   }
 
   function refresh(keepScale = false) {
+    gateMetrics = computeGateMetrics({ NODES, LINKS, RISK }, { speculative });
     focused = selected || ROOT;
     render();
     renderLeftFilters();
@@ -662,6 +664,7 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
       h = `<div class="eyebrow">Overview</div>
         <h2 class="insp-title">${esc(MAP.heading)}</h2>
         <p class="insp-desc">${esc(MAP.lede)}</p>
+        ${renderGateOverview(gateMetrics, id => nodeMeta[id])}
         <section class="insp-section">
           <h3>Pillars</h3>
           <div>${pillarRows}</div>
@@ -705,6 +708,7 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
         ${renderMetaPills(pills)}
         <p class="insp-desc">${esc(m.desc)}</p>
         <p class="insp-ref">${m.source ? `<a href="${esc(m.source[1])}" target="_blank" rel="noopener">${esc(m.source[0])} ↗</a>` : esc(MAP.noteLabel)}</p>
+        ${renderGateCard(gateMetrics.byId.get(o.id), id => nodeMeta[id])}
         ${renderChallengeBox({ scenarioKey: MAP.key, scenarioName: MAP.heading, nodeId: o.id, nodeName: m.name, year: m.year, page: MAP.file, hash: o.id })}
         ${goalConnections(o)}
         <section class="insp-section">

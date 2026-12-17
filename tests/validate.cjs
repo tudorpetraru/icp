@@ -113,7 +113,18 @@ function validate(file, entry) {
       ['maintain', 'solve'].includes(n.frag), `${n.id}: invalid node metadata`);
     assert(Number.isInteger(n.year) && ticks[0] <= n.year && n.year <= ticks.at(-1),
       `${n.id}: year ${n.year} outside timeline`);
+    assert(Number.isInteger(n.rl) && n.rl >= 1 && n.rl <= 9, `${n.id}: invalid rl ${n.rl}`);
+    assert(Number.isInteger(n.effort) && n.effort >= 0 && n.effort <= 3, `${n.id}: invalid effort ${n.effort}`);
     nodes.set(n.id, n);
+  }
+  for (const n of NODES) {
+    if (n.orGroups !== undefined) {
+      assert(Array.isArray(n.orGroups), `${n.id}: orGroups must be array`);
+      for (const grp of n.orGroups) {
+        assert(list(grp), `${n.id}: empty orGroup`);
+        for (const mid of grp) assert(nodes.has(mid), `${n.id}: unknown orGroup node ${mid}`);
+      }
+    }
   }
   for (const layer of Object.keys(LAYERS))
     assert(NODES.some(n => n.layer === layer), `Unused layer ${layer}`);
@@ -233,6 +244,24 @@ const challengeHtml = context.renderChallengeBox({
 });
 assert(challengeHtml.includes('https://github.com/tudorpetraru/icp/issues/new?title='), 'renderChallengeBox missing GitHub issue link');
 
+// Verify Weakest-Gate & Program-of-Record Inversion model across all 5 scenarios.
+for (const entry of catalog) {
+  const plan = vm.runInContext(`PLANS.get(${JSON.stringify(entry.key)})`, context);
+  const nodeIds = new Set(plan.NODES.map(n => n.id));
+  for (const specFlag of [true, false]) {
+    const gm = context.computeGateMetrics(plan, { speculative: specFlag });
+    assert(gm.starved.length >= 1, `${entry.key} (speculative=${specFlag}): expected >= 1 starved veto gate`);
+    for (const n of plan.NODES) {
+      const m = gm.byId.get(n.id);
+      assert(m && m.effectiveRL >= 1 && m.effectiveRL <= m.rl, `${entry.key}.${n.id}: invalid effectiveRL`);
+      assert(list(m.limiters) && m.limiters.every(lid => nodeIds.has(lid)), `${entry.key}.${n.id}: invalid limiters`);
+    }
+    const cardHtml = context.renderGateCard(gm.byId.get(gm.starved[0].id), id => plan.NODES.find(x => x.id === id));
+    const overHtml = context.renderGateOverview(gm, id => plan.NODES.find(x => x.id === id));
+    assert(cardHtml.includes('gate-card') && overHtml.includes('Starved veto gates'), `${entry.key}: gate UI helper malformed`);
+  }
+}
+
 const allHtmlPages = [
   ...catalog.flatMap(entry => [entry.diagram, entry.file]),
   'work-breakdown.html',
@@ -248,7 +277,7 @@ for (const page of allHtmlPages) {
 for (const token of ['shell.css', 'shell.js', 'id="sitepages"', 'id="filters"', 'id="inspector"']) {
   assert(workPage.includes(token), `work-breakdown.html missing shared shell requirement: ${token}`);
 }
-for (const file of ['work-breakdown.html', 'guide.html', 'shell.css', 'diagram.css', 'goal-tree.css', 'work-breakdown.css', 'shell.js', 'diagram.js', 'goal-tree.js', 'work-breakdown.js']) {
+for (const file of ['work-breakdown.html', 'guide.html', 'shell.css', 'diagram.css', 'goal-tree.css', 'work-breakdown.css', 'shell.js', 'gate-model.js', 'diagram.js', 'goal-tree.js', 'work-breakdown.js']) {
   const src = read(file);
   assert(!/IBM Plex Mono/i.test(src), `${file} must not reference IBM Plex Mono`);
   if (file.endsWith('.css')) assert(!/--mono\b|--font-mono\b/i.test(src), `${file} must not define monospace font variables`);

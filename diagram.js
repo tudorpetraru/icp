@@ -62,6 +62,8 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
   let selected = null;
   let direct = false;
   let currentZoom = 1;
+  let gateMode = false;
+  let gateMetrics = computeGateMetrics({ NODES, LINKS, RISK }, { speculative });
   let starterDismissed = false;
   const starters = (typeof STARTER_TRACES !== 'undefined' && STARTER_TRACES[MAP.key]) || [];
 
@@ -75,6 +77,7 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
   });
 
   $('tools').innerHTML = `
+    <button type="button" id="gatebtn" aria-pressed="false" title="Highlight starved weakest gates and Program-of-Record inversion">Weakest-gate lens</button>
     <button type="button" id="minus" class="zoom" aria-label="Zoom out">−</button>
     <button type="button" id="plus" class="zoom" aria-label="Zoom in">+</button>
     <button type="button" id="fit" title="Fit visible nodes">Fit</button>
@@ -147,6 +150,7 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
       .attr('stroke', c).attr('stroke-width', 1.6).attr('stroke-dasharray', '3 2');
     sel.append('circle').attr('class', 'disc').attr('r', n.radius).attr('stroke', c)
       .attr('stroke-width', 2.6).attr('fill', c).attr('fill-opacity', .16);
+    sel.append('circle').attr('class', 'gate-ring').attr('r', n.radius + 7).attr('fill', 'none');
     sel.append('circle').attr('class', 'focus').attr('r', n.radius + 9).attr('fill', 'none');
     sel.append('text').attr('class', 'year').attr('text-anchor', 'middle').attr('dy', '.35em').text(n.year);
     const label = sel.append('text').attr('class', 'label').attr('text-anchor', 'middle');
@@ -230,17 +234,29 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
   function paint(focus) {
     const up = focus && walk(focus.id, 'target', 'source');
     const down = focus && walk(focus.id, 'source', 'target');
-    const active = n => !focus || n === focus || up.seen.has(n.id) || down.seen.has(n.id);
+    const focusLimSet = new Set(focus ? (gateMetrics.byId.get(focus.id)?.blockingLimiters || []) : []);
+    const active = n => !focus || n === focus || up.seen.has(n.id) || down.seen.has(n.id) || (gateMode && focusLimSet.has(n.id));
     const sideNodes = new Set();
     if (focus) {
       for (const e of [...LINKS.filter(l => l.type === 'f'), ...(risks ? SHADOW : [])])
         if (edgeActive(e) && related(e, focus)) sideNodes.add(e.source === focus.id ? e.target : e.source);
     }
+    chart.classList.toggle('gate-mode', gateMode);
     dot.style('display', n => nodeShown(n) ? null : 'none')
       .classed('chosen', n => focus === n)
       .classed('layer-muted', n => isLayerMuted(n))
+      .classed('gate-starved', n => gateMode && gateMetrics.byId.get(n.id)?.inversion === 'starved')
+      .classed('gate-overresourced', n => gateMode && gateMetrics.byId.get(n.id)?.inversion === 'overresourced')
+      .classed('gate-capped', n => gateMode && gateMetrics.byId.get(n.id)?.inversion === 'capped')
+      .classed('gate-limiter', n => gateMode && focusLimSet.has(n.id))
       .attr('aria-pressed', n => n === selected)
       .attr('opacity', n => isLayerMuted(n) ? .22 : active(n) ? 1 : sideNodes.has(n.id) ? .7 : .16);
+    dot.select('.year').text(n => {
+      if (!gateMode) return n.year;
+      const m = gateMetrics.byId.get(n.id);
+      if (!m) return n.year;
+      return m.closureDebt > 0 ? `${m.rl}→${m.effectiveRL}` : `RL ${m.effectiveRL}`;
+    });
     dot.select('.disc').attr('stroke', n => up?.seen.has(n.id) ? colors.up : down?.seen.has(n.id) ? colors.down : LAYERS[n.layer].color);
     edge.each(function (e) {
       const path = d3.select(this), feedback = e.type === 'f', low = e.conf === 'low';
@@ -409,10 +425,11 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
       ${renderLayerSection('Layers', layerItems, hidden, 'dot')}
       ${renderWorkFilters(nowOnly, nowCount, kindOn, kindCounts)}
       <section class="filter-section">
-        <h3>Links</h3>
+        <h3>Links &amp; lens</h3>
         <div class="check-list">
           <label class="check-row check-counted"><input id="specbtn" type="checkbox" ${speculative ? 'checked' : ''}><span>Speculative links</span><span class="count">${lowCount}</span></label>
           <label class="check-row check-counted risk"><input id="riskbtn" type="checkbox" ${risks ? 'checked' : ''}><span>Risk links</span><span class="count">${SHADOW.length}</span></label>
+          <label class="check-row check-counted"><input id="gateCheck" type="checkbox" ${gateMode ? 'checked' : ''}><span>Weakest-gate lens</span><span class="count">${gateMetrics.starved.length}</span></label>
         </div>
         ${speculativeOnly && !speculative ? `<p class="filter-note">${speculativeOnly} goals have only speculative links. Turn on <b>Speculative links</b> to see them.</p>` : ''}
       </section>`;
@@ -456,6 +473,7 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
       <h2 class="insp-title">${esc(MAP.heading)}</h2>
       <p class="insp-desc">${esc(MAP.summary)}</p>
       ${starterHtml}
+      ${renderGateOverview(gateMetrics, node)}
       <section class="insp-section">
         <h3>Milestones · ${activeNodes.length}</h3>
         <div>${groups || '<p class="note">No milestones match the active filters.</p>'}</div>
@@ -513,6 +531,7 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
       ${renderMetaPills(pills)}
       <p class="insp-desc">${esc(n.desc)}</p>
       ${n.source ? `<p class="insp-ref"><a target="_blank" rel="noopener" href="${esc(n.source[1])}">${esc(n.source[0])} ↗</a></p>` : ''}
+      ${renderGateCard(gateMetrics.byId.get(n.id), node)}
       ${renderChallengeBox({ scenarioKey: MAP.key, scenarioName: MAP.heading, nodeId: n.id, nodeName: n.name, year: n.year, page: MAP.diagram, hash: n.id })}
       ${hiddenCount ? `<p class="note">${hiddenCount} adjacent ${hiddenCount === 1 ? 'link is' : 'links are'} hidden by filters.</p>` : ''}
       ${renderRelSection('Direct inputs', mapEdgeRows(input, true), 'up')}
@@ -530,6 +549,8 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
 
   function refresh(keepScroll = false) {
     if (selected && (!nodeShown(selected) || isLayerMuted(selected))) selected = null;
+    gateMetrics = computeGateMetrics({ NODES, LINKS, RISK }, { speculative });
+    $('gatebtn').setAttribute('aria-pressed', String(gateMode));
     const shownNodes = nodes.filter(nodeShown);
     const activeNodes = shownNodes.filter(n => !isLayerMuted(n));
     emptyEl.hidden = shownNodes.length > 0;
@@ -585,6 +606,7 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
     speculative = MAP.key === 'longevity';
     risks = false;
     direct = false;
+    gateMode = false;
     clear();
     layout();
   }
@@ -616,6 +638,8 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
       speculative = e.target.checked;
     } else if (e.target.id === 'riskbtn') {
       risks = e.target.checked;
+    } else if (e.target.id === 'gateCheck') {
+      gateMode = e.target.checked;
     }
     refresh(true);
     const sel = grp ? `input[data-group="${grp}"]` : k ? `input[data-kind="${k}"]` : `#${e.target.id}`;
@@ -651,6 +675,7 @@ const { MAP, LAYERS, NODES, LINKS, SHADOW, PILLARS, TREE, RISK } = singlePlan();
     if (!selected) paint(null);
   });
 
+  $('gatebtn').onclick = () => { gateMode = !gateMode; refresh(true); };
   $('plus').onclick = () => svg.call(zoom.scaleBy, 1.3);
   $('minus').onclick = () => svg.call(zoom.scaleBy, 1 / 1.3);
   $('fit').onclick = () => fit();

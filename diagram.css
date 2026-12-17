@@ -26,6 +26,30 @@
 @keyframes breathe { 0%,100% { opacity:.16; } 50% { opacity:.68; } }
 @media (prefers-reduced-motion:reduce) { .node .pulse { animation:none; opacity:.5; } }
 
+.node .gate-ring { display:none; pointer-events:none; }
+.stage.gate-mode .node .gate-ring { display:inline; }
+.stage.gate-mode .node.gate-starved .gate-ring {
+  stroke:var(--risk);
+  stroke-width:3;
+}
+.stage.gate-mode .node.gate-overresourced .gate-ring {
+  stroke:var(--up);
+  stroke-width:2.6;
+  stroke-dasharray:5 3;
+}
+.stage.gate-mode .node.gate-capped .gate-ring {
+  stroke:#64748b;
+  stroke-width:1.6;
+}
+.stage.gate-mode .node.gate-limiter .gate-ring {
+  stroke:var(--up);
+  stroke-width:3;
+}
+.stage.gate-mode .node .year {
+  font-weight:700;
+  font-size:10.5px;
+}
+
 .edge {
   fill:none;
   stroke-linejoin:round;

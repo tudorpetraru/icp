@@ -24,7 +24,7 @@ function createWorkModel() {
       for(const [i,local] of pillar.nodes.entries()) {
         const n=meta.get(local), id=key+'.'+local;
         const goal=add({id,local,key,topic,pillar:pillar.name,code:[t+1,p+1,i+1].join('.'),
-          name:n.name,year:n.year,desc:n.desc,layer:n.layer,sink:!!n.sink,evidence:n.evidence||'',
+          name:n.name,year:n.year,rl:n.rl,effort:n.effort,desc:n.desc,layer:n.layer,sink:!!n.sink,evidence:n.evidence||'',
           source:n.source||null,maintain:n.frag==='maintain',risk:plan.RISK.includes(local),
           level:0,goal:id,packages:[],actions:[],links:[]});
         goals.push(goal);

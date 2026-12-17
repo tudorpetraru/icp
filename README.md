@@ -46,12 +46,20 @@ Use the top view switcher to open **Goal tree** or **Work breakdown** while keep
 
 On the Goal tree, use **Prev** and **Next** to step through search matches, **Expand all** to open matching branches, **Collapse** to return to the goal level, and **Fit** for an overview.
 
+## Weakest-gate & Program-of-Record inversion
+
+Every milestone across all five maps is scored in `data/*.js` with a 2026 generalized **Readiness Level (`rl` 1–9)** (where `9` means closed and resilient under disruption) and **Resourcing (`effort` 0–3)**, evaluated by `gate-model.js`:
+
+- **Effective RL** propagates through strong prerequisites (`AND` min) and alternative routes (`OR` max via `orGroups`), surfacing exact upstream `blockingLimiters` and `closureDebt` on every milestone card.
+- **Starved veto gates** (`rl <= 3`, `effort <= 1` gating downstream milestones or sinks) and **Over-resourced upstreams** (`effort = 3` feeding starved downstream gates) highlight the Program-of-Record inversion.
+- Toggle **Weakest-gate lens** on any dependency map to view `Effective RL` directly on node discs and highlight starved gates and upstream limiters.
+
 ## Challenge the plan & contribute
 
 Every milestone's right-hand Details sidebar includes a **Challenge this node on GitHub ↗** button that pre-fills an issue linked to that exact milestone (`[scenario.ID]`). Contributions disputing dependencies, completion tests, dates, start-now flags, or proposing primary sources are welcome.
 
 ## Maintain the project
 
-Each file in `data/` supplies all three views of one topic. `catalog.js` lists the pages, starter traces, and cross-topic references. The shared shell and renderers are `shell.js`/`shell.css`, `diagram.js`, `goal-tree.js`, and `work-breakdown.js` (with `work-model.js`), with corresponding stylesheets. The project includes D3 locally in `vendor/`.
+Each file in `data/` supplies all three views of one topic. `catalog.js` lists the pages, starter traces, and cross-topic references. `gate-model.js` computes weakest-gate and inversion metrics. The shared shell and renderers are `shell.js`/`shell.css`, `diagram.js`, `goal-tree.js`, and `work-breakdown.js` (with `work-model.js`), with corresponding stylesheets. The project includes D3 locally in `vendor/`.
 
 Run `node tests/validate.cjs` to check page bindings, goal IDs, dates, graph connectivity, forward dependency cycles, starter traces, meta tags, and action structure. Feedback links are checked separately from forward dependencies.
